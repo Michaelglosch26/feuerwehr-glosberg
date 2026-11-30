@@ -205,7 +205,7 @@ div.row:hover{background:none}
 .anwh{min-width:62px;max-width:72px;padding:6px 3px!important}.anwh b{display:block;font-size:.8rem;color:var(--text)}.anwh span{display:block;font-size:.68rem;color:var(--muted);font-weight:500;white-space:normal;line-height:1.2;max-height:3.7em;overflow:hidden;hyphens:auto}
 .anwc{width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;font-size:1rem;cursor:pointer}
 .anwc.s-a{background:#1f6f3f;border-color:#2e9a59;color:#fff}.anwc.s-e{background:#6b5a14;border-color:#b0911f;color:#fff}.anwc.s-f{background:#6e1a24;border-color:#b3182d;color:#fff}
-.anwc.na.s-0{border-style:dashed;opacity:.45}.anwx{color:var(--muted)}.fetab{display:grid;gap:0;padding:4px 12px}.ferow{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ferow:last-child{border-bottom:0}.ferow strong{grid-column:1/-1}.ferow .fe_dat{grid-column:1/-1;max-width:190px}@media(min-width:620px){.ferow{grid-template-columns:1fr auto auto 170px}.ferow strong{grid-column:auto}.ferow .fe_dat{grid-column:auto}}.gebvorbei{opacity:.6}.gebheute{background:color-mix(in srgb,var(--red) 16%,transparent)}.anwtab td{position:relative}.anwn-i{position:absolute;top:0;right:0;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:#c58a12;color:#fff;font-size:.7rem;line-height:18px;cursor:pointer}.anwq{font-weight:600;padding:0 10px!important}.anws td,.anws th{font-weight:700;color:var(--muted)}
+.anwc.na.s-0{border-style:dashed;opacity:.45}.anwx{color:var(--muted)}.sitzanw{padding:6px 14px 12px}.top label,.sitzanw>label{display:flex!important;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}.top textarea,.sitzanw>label input,#vt_neu{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;font-weight:400;color:inherit;resize:vertical}.sarow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.sarow .seg{gap:4px}.sarow .btn.on.a{background:#1f7a46;border-color:#1f7a46;color:#fff}.sarow .btn.on.e{background:#b7791f;border-color:#b7791f;color:#fff}.sarow .btn.on.f{background:var(--red);border-color:var(--red);color:#fff}.fetab{display:grid;gap:0;padding:4px 12px}.ferow{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ferow:last-child{border-bottom:0}.ferow strong{grid-column:1/-1}.ferow .fe_dat{grid-column:1/-1;max-width:190px}@media(min-width:620px){.ferow{grid-template-columns:1fr auto auto 170px}.ferow strong{grid-column:auto}.ferow .fe_dat{grid-column:auto}}.gebvorbei{opacity:.6}.gebheute{background:color-mix(in srgb,var(--red) 16%,transparent)}.anwtab td{position:relative}.anwn-i{position:absolute;top:0;right:0;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:#c58a12;color:#fff;font-size:.7rem;line-height:18px;cursor:pointer}.anwq{font-weight:600;padding:0 10px!important}.anws td,.anws th{font-weight:700;color:var(--muted)}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line)}
 thead th{border-top:0;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
@@ -447,7 +447,7 @@ const fkFor=ids=>{const o={};ids.forEach(id=>{if((S.fk||{})[id])o[id]=S.fk[id]})
 const bildFk=()=>fkFor(Object.keys(S.fk||{}).filter(id=>id.startsWith('img')));
 const VTYP=['vorstand','verein','fest'], EIGENTYP=['jugend','kinder',...VTYP]; /* liegen nicht im Kommandantenteil */
 const vmEvents=()=>S.events.filter(e=>VTYP.includes(e.typ)&&!INTERN.includes(e.typ)&&e.frei).map(e=>Object.assign({},e,{anw:{},anwNotiz:{},notiz:''}));
-function partKdt(full){full.events=full.events.filter(e=>!EIGENTYP.includes(e.typ));full.aufgaben=(full.aufgaben||[]).filter(a=>a.area!=='verein');delete full.jugend;delete full.kinder;return full}
+function partKdt(full){full.events=full.events.filter(e=>!EIGENTYP.includes(e.typ));full.aufgaben=(full.aufgaben||[]).filter(a=>a.area!=='verein');delete full.jugend;delete full.kinder;delete full.vthemen;delete full.vpassiv;delete full.vbeschaff;return full}
 function partTech(){return {geraete:S.geraete,maengel:S.maengel,fahrzeuge:S.fahrzeuge,rcinfo:S.rcinfo||{},lager:S.lager,aufgaben:(S.aufgaben||[]).filter(a=>a.area==='tech'),members:S.members.map(minMember),dash:calcDash(),fk:bildFk()}}
 function partGl(){const g=S.geraete.map(g=>({id:g.id,name:g.name,eigen:g.eigen,norm:g.norm,kat:g.kat,auf:g.auf,sub:g.sub,anz:g.anz,zustand:g.zustand,inv:g.inv,inhalt:g.inhalt||[],bilder:g.bilder||[],notiz:g.notiz||''}));
   return {geraete:g,lager:S.lager,fk:fkFor(g.flatMap(x=>x.bilder))}}
@@ -465,7 +465,7 @@ function partJfm(){const J=JW(),docs=J.docs.filter(d=>d.frei);
     events:S.events.filter(e=>e.typ==='jugend').map(e=>Object.assign({},e,{anw:{},anwNotiz:{},notiz:''}))}}
 function partJPers(m){const hist={};S.events.forEach(e=>{if(e.typ==='jugend'&&Object.keys(e.anw||{}).length)hist[e.id]=(e.anw||{})[m.id]||'-'});return {id:m.id,geb:m.geb||'',eintritt:m.eintritt||'',gruppen:m.gruppen||[],hist}}
 function partKf(){const K=KF();return {members:K.members,docs:K.docs,events:S.events.filter(e=>e.typ==='kinder'),fk:fkFor(K.docs.map(d=>d.id))}}
-function partVerein(){return {events:S.events.filter(e=>VTYP.includes(e.typ)),aufgaben:(S.aufgaben||[]).filter(a=>a.area==='verein')}}
+function partVerein(){return {events:S.events.filter(e=>VTYP.includes(e.typ)),aufgaben:(S.aufgaben||[]).filter(a=>a.area==='verein'),vthemen:S.vthemen||[],vpassiv:S.vpassiv||[],vbeschaff:S.vbeschaff||[]}}
 
 /* Speichern: jeder schreibt nur die Teile, für die er den Schlüssel hat */
 function save(){if(!SESS)return;const snap=JSON.stringify(S);return inQ(()=>doSave(snap).catch(e=>{console.error(e);toast('Speichern fehlgeschlagen')}))}
@@ -524,7 +524,8 @@ async function openData(sess){const st=getStore(),B=st.blobs;blobCache={};gelade
   if(jf){S.jugend={members:jf.members||[],docs:jf.docs||[],sec:jf.sec||{pkeys:{}},gruppen:jf.gruppen||[]};S.events=S.events.filter(e=>e.typ!=='jugend').concat(jf.events||[]);S.fk=Object.assign(S.fk||{},jf.fk)}
   if(kf){S.kinder={members:kf.members||[],docs:kf.docs||[]};S.events=S.events.filter(e=>e.typ!=='kinder').concat(kf.events||[]);S.fk=Object.assign(S.fk||{},kf.fk)}
   if(!S.jugend)S.jugend={members:[],docs:[],sec:{pkeys:{}}};if(!S.jugend.sec)S.jugend.sec={pkeys:{}};
-  if(ver){S.events=S.events.filter(e=>!VTYP.includes(e.typ)).concat(ver.events||[]);S.aufgaben=(S.aufgaben||[]).filter(a=>a.area!=='verein').concat(ver.aufgaben||[])}
+  if(ver){S.events=S.events.filter(e=>!VTYP.includes(e.typ)).concat(ver.events||[]);S.aufgaben=(S.aufgaben||[]).filter(a=>a.area!=='verein').concat(ver.aufgaben||[]);S.vthemen=ver.vthemen||[];S.vpassiv=ver.vpassiv||[];S.vbeschaff=ver.vbeschaff||[]}
+  if(sess.role==='kdt'){const nv=(S.aufgaben||[]).filter(a=>a.src&&!a.vt);if(nv.length){nv.forEach(a=>a.vt=true);setTimeout(()=>save(),2500)}} /* neue Beschaffungs-Aufgaben in die persönlichen Bereiche verteilen */
   S.events.forEach(e=>{e.anw=e.anw||{};e.docs=e.docs||[];e.docvis=e.docvis||{}});
   for(const [n,o] of [['tech',tech],['mann',mann]])if(o)blobCache[n]=JSON.stringify(o)}
 
@@ -565,6 +566,182 @@ async function neuerZugang(st,mid,name,rolle,pw,alt){const kdtSicht=!SESS||SESS.
 async function zugZk(u){const k=SESS.keys[u.nk||'kdt'];if(!k||!u.zkk)return '';try{return await dec(k,u.zkk)}catch(e){return ''}}
 const zugAlt=async u=>({zk:await zugZk(u),wrap:{salt:u.salt,iv:u.iv,ct:u.ct}});
 
+/* ================= Vereinsführung: Sitzungen (Themen, Anwesenheit, Protokoll) und passive Mitglieder ================= */
+const vth=()=>S.vthemen||(S.vthemen=[]);
+const vpa=()=>S.vpassiv||(S.vpassiv=[]);
+let sitzId=null,sitzSave=null;
+const sitzSpeichern=()=>{clearTimeout(sitzSave);sitzSave=setTimeout(()=>save(),900)};
+const vorstListe=()=>S.members.filter(m=>m.aktiv!==false&&(istVorst(m)||/kommandant/i.test(fns(m).join(' ')))).sort(nachSort);
+const sitzungen=()=>S.events.filter(e=>e.typ==='vorstand').sort((a,b)=>(a.datum+(a.zeit||'')).localeCompare(b.datum+(b.zeit||'')));
+const offeneThemen=()=>vth().filter(t=>!t.sid).sort((a,b)=>(a.am||'').localeCompare(b.am||''));
+const sitzThemen=sid=>vth().filter(t=>t.sid===sid).sort((a,b)=>(a.nr||0)-(b.nr||0));
+const sitzOf=e=>e.sitz||(e.sitz={anw:{},gaeste:'',leiter:'',schrift:'',beginn:e.zeit||'',ende:''});
+const ANWV={a:'anwesend',e:'entschuldigt',f:'fehlt'};
+
+function vVSitz(){if(sitzId){const e=S.events.find(x=>x.id===sitzId);if(e)return vSitzung(e);sitzId=null}
+  const t=today(),l=sitzungen(),kom=l.filter(e=>e.datum>=t),verg=l.filter(e=>e.datum<t).reverse(),o=offeneThemen();
+  const row=e=>{const n=sitzThemen(e.id).length,s=e.sitz,anw=s?Object.values(s.anw||{}).filter(v=>v==='a').length:0;
+    return `<li><div class="row"><span class="dt"><b>${pad(toD(e.datum).getDate())}</b><i>${MON[toD(e.datum).getMonth()].slice(0,3)}</i></span><span class="txt"><strong>${esc(e.titel||'Sitzung der Vorstandschaft')}</strong><span class="muted small">${esc([WD[toD(e.datum).getDay()]+' '+dmy(e.datum),e.zeit?e.zeit+' Uhr':'',e.ort].filter(Boolean).join(' · '))}</span>
+    <span class="tags">${n?`<span class="tag">${n} Thema${n>1?'en':''}</span>`:''}${anw?`<span class="tag frei">${anw} anwesend</span>`:''}</span></span><button class="btn sm${e.datum>=t?' pri':''}" data-act="sitzopen" data-id="${e.id}">${e.datum>=t?'Sitzung öffnen':'Ansehen'}</button></div></li>`};
+  return `<div class="head"><h2>Themen für die nächste Sitzung</h2></div>
+  <p class="muted small" style="margin:0">Jede/-r aus der Vorstandschaft und den Kommandanten kann hier Themen sammeln. In der Sitzung werden sie als Tagesordnung übernommen.</p>
+  <div class="panel" style="display:flex;gap:8px;flex-wrap:wrap;padding:10px"><input id="vt_neu" placeholder="Neues Thema, z. B. Planung Johannifeuer" style="flex:1;min-width:200px" aria-label="Neues Thema"><button class="btn pri" data-act="vtadd">Thema eintragen</button></div>
+  ${o.length?`<ul class="list panel">${o.map(x=>`<li><div class="row"><span class="txt"><strong>${esc(x.titel)}</strong><span class="muted small">${esc(['von '+(x.von||'?'),x.am?dmy(x.am):'',x.vertagt?'vertagt am '+dmy(x.vertagt):''].filter(Boolean).join(' · '))}</span>${x.text?`<span class="small">${esc(x.text)}</span>`:''}</span><button class="btn sm" data-act="vtedit" data-id="${x.id}">Bearbeiten</button></div></li>`).join('')}</ul>`:'<p class="panel muted">Noch keine offenen Themen.</p>'}
+  <div class="head"><h2>Kommende Sitzungen</h2><button class="btn pri" data-act="new" data-typ="vorstand">Sitzung planen</button></div>
+  ${kom.length?`<ul class="list panel">${kom.map(row).join('')}</ul>`:'<p class="panel muted">Keine Sitzung geplant. Mit „Sitzung planen“ legst du eine an.</p>'}
+  ${verg.length?`<div class="head"><h2>Vergangene Sitzungen</h2></div><ul class="list panel">${verg.slice(0,12).map(row).join('')}</ul>`:''}`}
+
+function vSitzung(e){const s=sitzOf(e),tops=sitzThemen(e.id),o=offeneThemen(),pers=vorstListe();
+  const opt=(cur,id)=>`<select data-sf="${id}" aria-label="${id==='leiter'?'Sitzungsleitung':'Protokoll'}"><option value="">– wählen –</option>${pers.map(m=>`<option value="${m.id}"${m.id===cur?' selected':''}>${esc(m.name)}</option>`).join('')}</select>`;
+  const anwN=k=>pers.filter(m=>(s.anw||{})[m.id]===k).length;
+  return `<div class="head"><button class="btn sm" data-act="sitzzu">← Alle Sitzungen</button><span class="sp"></span><button class="btn pri" data-act="sitzpdf" data-id="${e.id}">Protokoll als PDF</button></div>
+  <div class="panel" style="padding:14px 16px"><h2 style="margin:0">${esc(e.titel||'Sitzung der Vorstandschaft')}</h2><p class="muted" style="margin:4px 0 0">${esc([WD[toD(e.datum).getDay()]+' '+dmy(e.datum),e.ort].filter(Boolean).join(' · '))}</p>
+   <div class="f" style="margin-top:10px"><label>Beginn<input type="time" data-sf="beginn" value="${esc(s.beginn||'')}"></label><label>Ende<input type="time" data-sf="ende" value="${esc(s.ende||'')}"></label>
+   <label>Sitzungsleitung${opt(s.leiter,'leiter')}</label><label>Protokoll (Schriftführer/-in)${opt(s.schrift,'schrift')}</label></div></div>
+  <div class="head"><h3>Anwesenheit</h3><span class="muted small">${anwN('a')} anwesend · ${anwN('e')} entschuldigt</span></div>
+  <div class="panel sitzanw">${pers.length?pers.map(m=>{const v=(s.anw||{})[m.id]||'';return `<div class="sarow"><span>${esc(m.name)}</span><span class="seg">${Object.keys(ANWV).map(k=>`<button class="btn sm${v===k?' on '+k:''}" data-act="sitzanw" data-id="${e.id}|${m.id}|${k}">${ANWV[k]}</button>`).join('')}</span></div>`}).join(''):'<p class="muted" style="margin:0">Noch niemand mit einer Funktion in der Vorstandschaft eingetragen.</p>'}
+   <label style="display:block;margin-top:8px">Gäste<input data-sf="gaeste" value="${esc(s.gaeste||'')}" placeholder="z. B. Bürgermeister, Kreisbrandmeister"></label></div>
+  <div class="head"><h3>Tagesordnung</h3>${o.length?`<button class="btn sm" data-act="sitzuebern" data-id="${e.id}">${o.length} offene${o.length>1?' Themen':'s Thema'} übernehmen</button>`:''}<button class="btn sm" data-act="sitztop" data-id="${e.id}">Weiteres Thema</button></div>
+  ${tops.length?tops.map((t,i)=>`<div class="panel top" style="padding:12px 14px;margin-bottom:10px">
+   <div style="display:flex;gap:8px;align-items:center"><strong style="flex:1">TOP ${i+1}: ${esc(t.titel)}</strong>${t.status==='erledigt'?'<span class="tag frei">erledigt</span>':''}</div>
+   <span class="muted small">${esc(['eingebracht von '+(t.von||'?'),t.text].filter(Boolean).join(' · '))}</span>
+   <label style="display:block;margin-top:8px">Notizen<textarea data-tf="notiz" data-id="${t.id}" style="min-height:70px" placeholder="Was wurde besprochen?">${esc(t.notiz||'')}</textarea></label>
+   <label style="display:block;margin-top:6px">Ergebnis / Beschluss<textarea data-tf="ergebnis" data-id="${t.id}" style="min-height:44px" placeholder="z. B. einstimmig beschlossen, zuständig: …">${esc(t.ergebnis||'')}</textarea></label>
+   <div class="actions" style="justify-content:flex-start;margin-top:6px">${i?`<button class="btn sm" data-act="topauf" data-id="${t.id}" aria-label="nach oben">↑</button>`:''}${i<tops.length-1?`<button class="btn sm" data-act="topab" data-id="${t.id}" aria-label="nach unten">↓</button>`:''}
+   <button class="btn sm" data-act="toperl" data-id="${t.id}">${t.status==='erledigt'?'Erledigt zurücknehmen':'Als erledigt markieren'}</button><button class="btn sm" data-act="topvert" data-id="${t.id}">Vertagen</button></div></div>`).join(''):'<p class="panel muted">Noch keine Tagesordnung. Übernimm die offenen Themen oder füge ein Thema hinzu.</p>'}
+  <p class="muted small">Alles wird automatisch gespeichert. Vertagte Themen landen wieder bei den offenen Themen für die nächste Sitzung.</p>`}
+
+function vtDlg(t){openDlg(`<h2>${t.id?'Thema bearbeiten':'Thema eintragen'}</h2><div class="f"><label class="wide">Thema<input id="vt_titel" value="${esc(t.titel||'')}"></label><label class="wide">Beschreibung (optional)<textarea id="vt_text" style="min-height:70px">${esc(t.text||'')}</textarea></label></div>
+  <div class="err" id="formErr"></div><div class="actions">${t.id?`<button class="btn danger" data-act="vtdel" data-id="${t.id}">Löschen</button>`:''}<span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="vtsave" data-id="${t.id||''}">Speichern</button></div>`)}
+
+/* Protokoll */
+function protPdf(J,e){const doc=new J({unit:'mm',format:'a4'}),F=pdfSchrift(doc),L=18,R=192,W=R-L,AK=[179,24,45],s=sitzOf(e),tops=sitzThemen(e.id),pers=vorstListe();
+  const font=(b,z)=>{doc.setFont(F,b?'bold':'normal');doc.setFontSize(z)};const nm=id=>(S.members.find(m=>m.id===id)||{}).name||'';
+  let x=L,xr=R;{const h=14;try{doc.addImage(LOGO,'PNG',L,10,h*LOGO_R,h);x=L+h*LOGO_R+6}catch(er){}}{const h=19,w=h*190/250;xr=R-w-6;try{doc.addImage(WAPPEN,'PNG',R-w,7,w,h)}catch(er){}}
+  const cx=(x+xr)/2;font(true,19);doc.setTextColor(30);doc.text('Protokoll',cx,17.5,{align:'center'});font(false,9.5);doc.setTextColor(110);doc.text(clean(e.titel||'Sitzung der Vorstandschaft'),cx,23.5,{align:'center'});
+  doc.setDrawColor(...AK);doc.setLineWidth(.6);doc.line(L,30,R,30);let y=38;
+  const neu=h=>{if(y+h>278){doc.addPage();y=20}};
+  const zeile=(k,v)=>{const t=doc.splitTextToSize(clean(v||'–'),W-38);neu(t.length*4.6+1);font(true,9.5);doc.setTextColor(90);doc.text(k,L,y);font(false,9.5);doc.setTextColor(30);doc.text(t,L+38,y);y+=t.length*4.6+1.4};
+  zeile('Datum',WD[toD(e.datum).getDay()]+', '+dmy(e.datum));zeile('Zeit',[s.beginn?s.beginn+' Uhr':'',s.ende?'bis '+s.ende+' Uhr':''].filter(Boolean).join(' ')||'');zeile('Ort',e.ort||'');
+  zeile('Sitzungsleitung',nm(s.leiter));zeile('Protokoll',nm(s.schrift));
+  zeile('Anwesend',pers.filter(m=>(s.anw||{})[m.id]==='a').map(m=>m.name).join(', '));zeile('Entschuldigt',pers.filter(m=>(s.anw||{})[m.id]==='e').map(m=>m.name).join(', '));
+  const fe=pers.filter(m=>(s.anw||{})[m.id]==='f').map(m=>m.name);if(fe.length)zeile('Nicht anwesend',fe.join(', '));if(s.gaeste)zeile('Gäste',s.gaeste);
+  y+=3;neu(14);font(true,12);doc.setTextColor(...AK);doc.text('Tagesordnung',L,y);y+=2;doc.setDrawColor(220);doc.setLineWidth(.2);doc.line(L,y,R,y);y+=5;
+  font(false,9.5);doc.setTextColor(30);tops.forEach((t,i)=>{neu(5);doc.text(`TOP ${i+1}   ${clean(t.titel)}`,L,y);y+=4.8});if(!tops.length){doc.setTextColor(130);doc.text('Keine Themen erfasst.',L,y);y+=5}
+  tops.forEach((t,i)=>{y+=4;neu(16);font(true,11);doc.setTextColor(30);const h=doc.splitTextToSize(`TOP ${i+1}: ${clean(t.titel)}`,W);doc.text(h,L,y);y+=h.length*5.2;
+    if(t.text){font(false,8.6);doc.setTextColor(110);const a=doc.splitTextToSize(clean(t.text),W);neu(a.length*4);doc.text(a,L,y);y+=a.length*4+1}
+    font(false,9.6);doc.setTextColor(40);const n=doc.splitTextToSize(clean(t.notiz||'Keine Notizen.'),W);n.forEach(z=>{neu(4.8);doc.text(z,L,y);y+=4.8});
+    if(t.ergebnis){y+=1.5;const er=doc.splitTextToSize(clean(t.ergebnis),W-6);neu(er.length*4.8+6);doc.setFillColor(246,238,239);doc.rect(L,y-4,W,er.length*4.8+5,'F');doc.setFillColor(...AK);doc.rect(L,y-4,1.2,er.length*4.8+5,'F');
+      font(true,8.6);doc.setTextColor(...AK);doc.text('Ergebnis / Beschluss',L+4,y);y+=4.4;font(false,9.6);doc.setTextColor(30);doc.text(er,L+4,y);y+=er.length*4.8+1}});
+  y+=16;neu(26);doc.setDrawColor(120);doc.setLineWidth(.3);const bw=(W-16)/2;doc.line(L,y,L+bw,y);doc.line(R-bw,y,R,y);font(false,8.4);doc.setTextColor(90);
+  doc.text('Ort, Datum, Sitzungsleitung'+(s.leiter?' ('+clean(nm(s.leiter))+')':''),L,y+4.5);doc.text('Schriftführer/-in'+(s.schrift?' ('+clean(nm(s.schrift))+')':''),R-bw,y+4.5);
+  const np=doc.getNumberOfPages();for(let p=1;p<=np;p++){doc.setPage(p);font(false,7);doc.setTextColor(150);doc.text('Protokoll vom '+dmy(e.datum)+' · Seite '+p+' von '+np,L,290);doc.text('Freiwillige Feuerwehr Glosberg e. V.',R,290,{align:'right'})}
+  return doc}
+
+/* ---------- Passive Mitglieder ---------- */
+let paQ='',pdraft=null;
+const JUB=[10,25,40,50,60,65,70,75,80];
+const jahreSeit=d=>{if(!d)return null;const a=toD(d),h=new Date();let j=h.getFullYear()-a.getFullYear();if(h.getMonth()<a.getMonth()||(h.getMonth()===a.getMonth()&&h.getDate()<a.getDate()))j--;return j};
+const paName=p=>[p.vor,p.nach].filter(Boolean).join(' ');
+const paSort=(a,b)=>(a.nach||'').localeCompare(b.nach||'','de')||(a.vor||'').localeCompare(b.vor||'','de');
+function jubilaeen(y){return vpa().filter(p=>p.eintritt).map(p=>({p,j:y-+p.eintritt.slice(0,4)})).filter(x=>JUB.includes(x.j)).sort((a,b)=>b.j-a.j||paSort(a.p,b.p))}
+function vVPassiv(){const y=new Date().getFullYear(),q=paQ.toLowerCase(),l=vpa().filter(p=>!q||paName(p).toLowerCase().includes(q)).sort(paSort),jb=jubilaeen(y),ehr=vpa().filter(p=>(p.ehrungen||[]).some(e=>+e.jahr===y));
+  return `<div class="head"><h2>Passive Mitglieder</h2><button class="btn pri" data-act="panew">Mitglied anlegen</button></div>
+  <p class="muted small" style="margin:0">Passive Mitglieder haben keinen Zugang zur App. Sichtbar nur für die Vorstandschaft und die Kommandanten.</p>
+  <div class="stats"><div class="panel stat"><b>${vpa().length}</b>passive Mitglieder</div>${(()=>{const of=jb.filter(({p})=>!(p.ehrungen||[]).some(e=>+e.jahr===y)).length;return `<div class="panel stat${of?' alarm':''}"><b>${jb.length}</b>Jubiläen ${y}${of?` · ${of} noch nicht geehrt`:''}</div>`})()}<div class="panel stat"><b>${ehr.length}</b>Ehrungen ${y} eingetragen</div></div>
+  ${jb.length?`<div class="head"><h3>Jubiläen ${y}</h3></div><ul class="list panel">${jb.map(({p,j})=>{const hat=(p.ehrungen||[]).some(e=>+e.jahr===y);return `<li><div class="row"><span class="txt"><strong>${esc(paName(p))}</strong><span class="muted small">${j} Jahre Mitglied (seit ${dmy(p.eintritt)})</span></span>${hat?'<span class="tag frei">geehrt</span>':`<button class="btn sm" data-act="paehr" data-id="${p.id}|${j}">Ehrung eintragen</button>`}</div></li>`}).join('')}</ul>`:''}
+  <div class="head"><h3>Alle Mitglieder</h3></div>
+  <div class="filters"><input id="pa_q" type="search" value="${esc(paQ)}" placeholder="Name suchen" aria-label="Passive Mitglieder suchen"></div>
+  <div id="pares">${paListe(l)}</div>`}
+const paListe=l=>l.length?`<ul class="list panel">${l.map(p=>{const js=jahreSeit(p.eintritt);return `<li><button class="row" style="width:100%;background:none;border:0;text-align:left;color:inherit;font:inherit" data-act="paedit" data-id="${p.id}"><span class="txt"><strong>${esc(paName(p))}</strong><span class="muted small">${esc([p.geb?'geb. '+dmy(p.geb)+' ('+alter(p.geb)+' Jahre)':'',p.eintritt?'Mitglied seit '+dmy(p.eintritt)+(js!==null?' ('+js+' Jahre)':''):'Eintritt fehlt'].filter(Boolean).join(' · '))}</span>
+  ${(p.ehrungen||[]).length?`<span class="tags">${[...p.ehrungen].sort((a,b)=>b.jahr-a.jahr).map(e=>`<span class="tag">🏅 ${esc(e.art)} (${e.jahr})</span>`).join('')}</span>`:''}</span></button></li>`}).join('')}</ul>`:`<p class="panel muted">${vpa().length?'Kein Mitglied passt zur Suche.':'Noch keine passiven Mitglieder angelegt.'}</p>`;
+const EHR_ART=['10 Jahre Mitgliedschaft','25 Jahre Mitgliedschaft','40 Jahre Mitgliedschaft','50 Jahre Mitgliedschaft','60 Jahre Mitgliedschaft','70 Jahre Mitgliedschaft','Ehrenmitglied'];
+function paDlg(){const p=pdraft,neu=!vpa().some(x=>x.id===p.id);
+  openDlg(`<h2>${neu?'Passives Mitglied anlegen':esc(paName(p))}</h2>
+  <div class="f"><label>Vorname<input id="pa_vor" value="${esc(p.vor||'')}" autocomplete="off"></label><label>Nachname<input id="pa_nach" value="${esc(p.nach||'')}" autocomplete="off"></label>
+  <label>Geburtsdatum<input type="date" id="pa_geb" value="${esc(p.geb||'')}"></label><label>Eintrittsdatum<input type="date" id="pa_ein" value="${esc(p.eintritt||'')}"></label></div>
+  <div><h3>Ehrungen</h3>${(p.ehrungen||[]).map((e,i)=>`<div class="f ehrrow" style="align-items:end"><label>Jahr<input type="number" class="eh_j" min="1950" max="2100" value="${esc(e.jahr)}"></label><label class="wide" style="grid-column:span 1">Ehrung<input class="eh_a" list="ehrarten" value="${esc(e.art)}"></label><button class="btn sm danger" data-act="paehdel" data-id="${i}" style="align-self:end">Entfernen</button></div>`).join('')}
+   <datalist id="ehrarten">${EHR_ART.map(a=>`<option value="${a}">`).join('')}</datalist>
+   <div class="addrow"><button class="btn" data-act="paehadd">Ehrung hinzufügen</button></div></div>
+  <div class="err" id="formErr"></div>
+  <div class="actions">${neu?'':`<button class="btn danger" data-act="padel" data-id="${p.id}">Löschen</button>`}<span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="pasave">Speichern</button></div>`)}
+function readPa(){const p=pdraft;p.vor=$('#pa_vor').value.trim();p.nach=$('#pa_nach').value.trim();p.geb=$('#pa_geb').value;p.eintritt=$('#pa_ein').value;
+  p.ehrungen=[...document.querySelectorAll('.ehrrow')].map(r=>({jahr:+r.querySelector('.eh_j').value||new Date().getFullYear(),art:r.querySelector('.eh_a').value.trim()})).filter(e=>e.art)}
+
+function vsAct(a,id){const err=t=>{const e=$('#formErr');if(e)e.textContent=t};
+  /* Themen */
+  if(a==='vtadd'){const i=$('#vt_neu'),t=i.value.trim();if(!t){i.focus();return true}vth().push({id:uid(),titel:t,text:'',von:SESS.name||'',am:today(),sid:null});i.value='';done('Thema eingetragen');return true}
+  if(a==='vtedit'){const t=vth().find(x=>x.id===id);if(t)vtDlg(t);return true}
+  if(a==='vtsave'){const ti=$('#vt_titel').value.trim();if(!ti){err('Bitte ein Thema eingeben.');return true}let t=vth().find(x=>x.id===id);if(!t){t={id:uid(),von:SESS.name||'',am:today(),sid:null};vth().push(t)}t.titel=ti;t.text=$('#vt_text').value.trim();$('#dlg').close();done('Gespeichert');return true}
+  if(a==='vtdel'){S.vthemen=vth().filter(x=>x.id!==id);$('#dlg').close();done('Thema gelöscht');return true}
+  /* Sitzung */
+  if(a==='sitzopen'){sitzId=id;sitzOf(S.events.find(e=>e.id===id));render();window.scrollTo(0,0);return true}
+  if(a==='sitzzu'){sitzId=null;render();return true}
+  if(a==='sitzanw'){const [eid,mid,k]=id.split('|'),e=S.events.find(x=>x.id===eid);if(!e)return true;const s=sitzOf(e);s.anw=s.anw||{};s.anw[mid]=s.anw[mid]===k?'':k;render();sitzSpeichern();return true}
+  if(a==='sitzuebern'){const n0=sitzThemen(id).length;offeneThemen().forEach((t,i)=>{t.sid=id;t.nr=n0+i+1;t.status='';delete t.vertagt});render();sitzSpeichern();return true}
+  if(a==='sitztop'){vtDlg({});const b=$('[data-act=vtsave]');if(b){b.dataset.act='vttopsave';b.dataset.id=id}return true}
+  if(a==='vttopsave'){const ti=$('#vt_titel').value.trim();if(!ti){err('Bitte ein Thema eingeben.');return true}vth().push({id:uid(),titel:ti,text:$('#vt_text').value.trim(),von:SESS.name||'',am:today(),sid:id,nr:sitzThemen(id).length+1});$('#dlg').close();render();sitzSpeichern();return true}
+  if(a==='topauf'||a==='topab'){const t=vth().find(x=>x.id===id);if(!t)return true;const l=sitzThemen(t.sid),i=l.indexOf(t),j=a==='topauf'?i-1:i+1;if(l[j]){l.splice(i,1);l.splice(j,0,t);l.forEach((x,k)=>x.nr=k+1)}render();sitzSpeichern();return true}
+  if(a==='toperl'){const t=vth().find(x=>x.id===id);if(t)t.status=t.status==='erledigt'?'':'erledigt';render();sitzSpeichern();return true}
+  if(a==='topvert'){const t=vth().find(x=>x.id===id);if(!t)return true;const sid=t.sid;t.sid=null;t.status='';t.vertagt=today();sitzThemen(sid).forEach((x,k)=>x.nr=k+1);render();sitzSpeichern();toast('Thema vertagt – es steht wieder bei den offenen Themen');return true}
+  if(a==='sitzpdf'){const e=S.events.find(x=>x.id===id);if(!e)return true;if(!window.jspdf){toast('Für das PDF wird eine Internetverbindung gebraucht');return true}
+    try{protPdf(window.jspdf.jsPDF,e).save('Protokoll-'+e.datum+'.pdf');toast('Protokoll erstellt')}catch(x){console.error(x);toast('PDF konnte nicht erstellt werden')}return true}
+  /* Passive */
+  if(a==='panew'){pdraft={id:'pa'+uid(),vor:'',nach:'',geb:'',eintritt:'',ehrungen:[]};paDlg();return true}
+  if(a==='paedit'){const p=vpa().find(x=>x.id===id);if(p){pdraft=JSON.parse(JSON.stringify(p));pdraft.ehrungen=pdraft.ehrungen||[];paDlg()}return true}
+  if(a==='paehadd'){readPa();pdraft.ehrungen.push({jahr:new Date().getFullYear(),art:''});paDlg();const l=document.querySelectorAll('.eh_a');if(l.length)l[l.length-1].focus();return true}
+  if(a==='paehdel'){readPa();pdraft.ehrungen.splice(+id,1);paDlg();return true}
+  if(a==='paehr'){const [pid,j]=id.split('|'),p=vpa().find(x=>x.id===pid);if(!p)return true;pdraft=JSON.parse(JSON.stringify(p));pdraft.ehrungen=pdraft.ehrungen||[];pdraft.ehrungen.push({jahr:new Date().getFullYear(),art:j+' Jahre Mitgliedschaft'});paDlg();return true}
+  if(a==='pasave'){readPa();if(!pdraft.nach&&!pdraft.vor){err('Bitte einen Namen eingeben.');return true}const i=vpa().findIndex(x=>x.id===pdraft.id);if(i<0)vpa().push(pdraft);else S.vpassiv[i]=pdraft;$('#dlg').close();done('Gespeichert');return true}
+  if(a==='padel'){if(!confirm('Dieses passive Mitglied wirklich löschen?'))return true;S.vpassiv=vpa().filter(x=>x.id!==id);$('#dlg').close();done('Gelöscht');return true}
+  return false}
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.id==='pa_q'){paQ=t.value;const q=paQ.toLowerCase();$('#pares').innerHTML=paListe(vpa().filter(p=>!q||paName(p).toLowerCase().includes(q)).sort(paSort));return}
+  if(t.dataset&&t.dataset.tf){const x=vth().find(y=>y.id===t.dataset.id);if(x){x[t.dataset.tf]=t.value;sitzSpeichern()}return}
+  if(t.dataset&&t.dataset.sf&&sitzId){const e=S.events.find(y=>y.id===sitzId);if(e){sitzOf(e)[t.dataset.sf]=t.value;sitzSpeichern()}}});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.tagName==='SELECT'&&t.dataset&&t.dataset.sf&&sitzId){const e=S.events.find(y=>y.id===sitzId);if(e){sitzOf(e)[t.dataset.sf]=t.value;sitzSpeichern()}}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='vt_neu'){ev.preventDefault();vsAct('vtadd','')}});
+/* ---------- Vereinsführung: Beschaffungen ---------- */
+const vbs=()=>S.vbeschaff||(S.vbeschaff=[]);
+const BS_ST={geplant:'geplant',freigegeben:'freigegeben',bestellt:'bestellt',erledigt:'erledigt'};
+const eur=n=>(n===null||n===undefined||n==='')?'':Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+let bdraft=null,bsFilter='offen';
+/* Aufgabe für die verantwortliche Person anlegen, ändern oder abschließen */
+function bsAufgabe(b){const src='bs:'+b.id;let t=au().find(a=>a.src===src);const m=S.members.find(x=>x.id===b.verantw);
+  if(!m){if(t)S.aufgaben=au().filter(a=>a!==t);return}
+  if(!t){t={id:uid(),area:'verein',src,prio:'',erledigt:''};au().push(t)}
+  const neu={text:'Beschaffung: '+b.titel+(b.betrag?' (Fixbetrag '+eur(b.betrag)+')':''),wer:m.name,bis:b.bis||'',erledigt:b.status==='erledigt'?(t.erledigt||today()):''};
+  if(Object.keys(neu).some(k=>t[k]!==neu[k])){Object.assign(t,neu);t.vt=false}}
+function vVBeschaff(){const l=vbs(),off=l.filter(b=>b.status!=='erledigt'),sum=off.reduce((s,b)=>s+(+b.betrag||0),0);
+  const f=bsFilter==='offen'?off:l;const ord={geplant:0,freigegeben:1,bestellt:2,erledigt:3};
+  const list=[...f].sort((a,b)=>ord[a.status]-ord[b.status]||(a.bis||'9').localeCompare(b.bis||'9')||a.titel.localeCompare(b.titel,'de'));
+  return `<div class="head"><h2>Beschaffungen</h2><button class="btn pri" data-act="bsnew">Beschaffung anlegen</button></div>
+  <p class="muted small" style="margin:0">Wer als verantwortlich eingetragen ist, sieht die Beschaffung als Aufgabe in seinem persönlichen Bereich.</p>
+  <div class="stats"><div class="panel stat"><b>${off.length}</b>offene Beschaffungen</div><div class="panel stat"><b>${eur(sum)||'0,00 €'}</b>Fixbeträge offen</div><div class="panel stat${off.filter(b=>!b.verantw).length?' alarm':''}"><b>${off.filter(b=>!b.verantw).length}</b>ohne Verantwortliche/-n</div></div>
+  <div class="seg" style="gap:6px;margin:4px 0 10px"><button class="btn sm${bsFilter==='offen'?' pri':''}" data-act="bsfilt" data-id="offen">Offen</button><button class="btn sm${bsFilter==='alle'?' pri':''}" data-act="bsfilt" data-id="alle">Alle</button></div>
+  ${list.length?`<ul class="list panel">${list.map(b=>{const m=S.members.find(x=>x.id===b.verantw);return `<li><button class="row" style="width:100%;background:none;border:0;text-align:left;color:inherit;font:inherit" data-act="bsedit" data-id="${b.id}">${b.bis?dtBlock(b.bis):'<span class="dt"><b>–</b><i>ohne Termin</i></span>'}<span class="txt"><strong>${esc(b.titel)}</strong><span class="muted small">${esc(m?'verantwortlich: '+m.name:'noch niemand verantwortlich')}${b.beschr?' · '+esc(b.beschr.split('\n')[0]):''}</span>
+   <span class="tags"><span class="tag ${b.status==='erledigt'?'frei':b.status==='bestellt'?'termin':''}">${BS_ST[b.status]}</span>${b.betrag?`<span class="tag">Fixbetrag ${eur(b.betrag)}</span>`:''}${!m&&b.status!=='erledigt'?'<span class="tag bad">Verantwortung fehlt</span>':''}</span></span></button></li>`}).join('')}</ul>`:`<p class="panel muted">${l.length?'Keine offenen Beschaffungen.':'Noch keine Beschaffungen angelegt.'}</p>`}`}
+function bsDlg(){const b=bdraft,neu=!vbs().some(x=>x.id===b.id),pers=S.members.filter(m=>m.aktiv!==false).sort(nachSort);
+  openDlg(`<h2>${neu?'Beschaffung anlegen':'Beschaffung'}</h2>
+  <div class="f"><label class="wide">Was wird beschafft?<input id="bs_titel" value="${esc(b.titel||'')}" placeholder="z. B. Pavillon 3×6 m für Feste"></label>
+  <label class="wide">Beschreibung<textarea id="bs_beschr" style="min-height:70px" placeholder="Details, Link, Anbieter …">${esc(b.beschr||'')}</textarea></label>
+  <label>Verantwortlich<select id="bs_ver"><option value="">– noch offen –</option>${pers.map(m=>`<option value="${m.id}"${m.id===b.verantw?' selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
+  <label>Fixbetrag in € (optional)<input id="bs_betrag" type="number" min="0" step="0.01" inputmode="decimal" value="${b.betrag??''}" placeholder="z. B. 450"></label>
+  <label>Erledigen bis (optional)<input type="date" id="bs_bis" value="${esc(b.bis||'')}"></label>
+  <label>Stand<select id="bs_st">${Object.keys(BS_ST).map(k=>`<option value="${k}"${k===b.status?' selected':''}>${BS_ST[k]}</option>`).join('')}</select></label>
+  <label class="wide">Notiz<textarea id="bs_notiz" style="min-height:50px" placeholder="z. B. Angebot liegt vor, bestellt am …">${esc(b.notiz||'')}</textarea></label></div>
+  ${neu?'':`<p class="muted small" style="margin:0">Angelegt von ${esc(b.von||'?')} am ${dmy(b.am||today())}</p>`}
+  <div class="err" id="formErr"></div>
+  <div class="actions">${neu?'':`<button class="btn danger" data-act="bsdel" data-id="${b.id}">Löschen</button>`}<span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="bssave">Speichern</button></div>`)}
+function bsAct(a,id){
+  if(a==='bsfilt'){bsFilter=id;render();return true}
+  if(a==='bsnew'){bdraft={id:'bs'+uid(),titel:'',beschr:'',verantw:'',betrag:null,bis:'',status:'geplant',notiz:'',von:SESS.name||'',am:today()};bsDlg();return true}
+  if(a==='bsedit'){const b=vbs().find(x=>x.id===id);if(b){bdraft=JSON.parse(JSON.stringify(b));bsDlg()}return true}
+  if(a==='bssave'){const b=bdraft;b.titel=$('#bs_titel').value.trim();if(!b.titel){$('#formErr').textContent='Bitte eintragen, was beschafft werden soll.';return true}
+    b.beschr=$('#bs_beschr').value.trim();b.verantw=$('#bs_ver').value;const bt=$('#bs_betrag').value;b.betrag=bt===''?null:Math.round(+bt*100)/100;b.bis=$('#bs_bis').value;b.status=$('#bs_st').value;b.notiz=$('#bs_notiz').value.trim();
+    const i=vbs().findIndex(x=>x.id===b.id);if(i<0)vbs().push(b);else S.vbeschaff[i]=b;bsAufgabe(b);$('#dlg').close();done('Gespeichert');return true}
+  if(a==='bsdel'){if(!confirm('Diese Beschaffung wirklich löschen?'))return true;S.vbeschaff=vbs().filter(x=>x.id!==id);S.aufgaben=au().filter(t=>t.src!=='bs:'+id);$('#dlg').close();done('Gelöscht');return true}
+  return false}
 /* ---------- Eigenes Passwort ändern ----------
    Die Person verpackt ihren Zugangsschlüssel auf dem eigenen Gerät mit dem neuen Passwort und legt das Ergebnis als Antrag ab.
    Wer die Zugangsliste schreiben darf (Kommandanten, Jugendwarte), übernimmt den Antrag beim nächsten Abgleich. */
@@ -913,7 +1090,7 @@ const dmy=g=>{const d=toD(g);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'
 function vTeam(){const l=[...S.members].sort((a,b)=>(b.aktiv-a.aktiv)||nachSort(a,b));
   return `<div class="head"><h2>Mannschaft <span class="muted" style="font-size:1rem;font-weight:500">${aktiv().length} Aktive</span></h2><button class="btn" data-act="ics">Geburtstage in Kalender</button><button class="btn" data-act="zug">Zugänge</button><button class="btn pri" data-act="mnew">Person hinzufügen</button></div>
   ${l.length?`<ul class="list panel">${l.map(m=>`<li><button class="row" data-act="medit" data-id="${m.id}"><span class="txt"><strong class="nm">${esc(m.name)} ${fnBadges(m)}</strong>
-   <span class="muted small">${esc([m.rang||'ohne Dienstgrad',m.geb?'geb. '+dmy(m.geb)+' ('+alter(m.geb)+' Jahre)':''].filter(Boolean).join(' · '))}</span>
+   <span class="muted small">${esc([m.rang||'ohne Dienstgrad',m.geb?'geb. '+dmy(m.geb)+' ('+alter(m.geb)+' Jahre)':'',m.eintritt?'dabei seit '+m.eintritt.slice(0,4):''].filter(Boolean).join(' · '))}</span>
    ${m.aktiv?'':'<span class="tags"><span class="tag termin">nicht aktiv</span></span>'}</span></button></li>`).join('')}</ul>`:'<p class="panel muted">Noch niemand angelegt.</p>'}
   <p class="muted small">Tippe auf eine Person, um ihre Lehrgänge zu sehen und die Angaben zu bearbeiten. Nicht aktive Personen bleiben in alten Anwesenheitslisten erhalten, erscheinen aber nicht mehr bei neuen Übungen.</p>`}
 function dl(name,text,type){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([text],{type}));l.download=name;document.body.append(l);l.click();l.remove()}
@@ -953,6 +1130,7 @@ function memberDlg(){const m=mdraft,isNew=!S.members.some(x=>x.id===m.id),have={
   <div class="f">
    <label class="wide">Name<input id="m_name" value="${esc(m.name)}" autocomplete="off"></label>
    <label>Geburtsdatum<input type="date" id="m_geb" value="${esc(m.geb)}"></label>
+   <label>Eintrittsdatum<input type="date" id="m_ein" value="${esc(m.eintritt||'')}"></label>
    <label>Dienstgrad<select id="m_rang"><option value="">kein Dienstgrad</option>${RANG.map(r=>`<option${r===m.rang?' selected':''}>${r}</option>`).join('')}</select></label>
    <div class="wide"><label>Funktionen</label><div class="chips">${FN.map(f=>`<label><input type="checkbox" class="m_fn" value="${f}"${fns(m).includes(f)?' checked':''}>${f}</label>`).join('')}</div><label>Funktionen im Verein</label><div class="chips">${FNV.map(f=>`<label><input type="checkbox" class="m_fn" value="${f}"${fns(m).includes(f)?' checked':''}>${f}</label>`).join('')}</div>
    <p class="muted small" style="margin:0">Kommandant/-innen, Gerätewart/-in, Jugendwart/-innen und die Funktionen im Verein (außer Betreuer/-in der Kinderfeuerwehr) bilden die Vorstandschaft und sehen die Vereinsführung. Jugendwart/-innen sehen zusätzlich die Jugendfeuerwehr, Leiter/-in und Betreuer/-innen der Kinderfeuerwehr die Kinderfeuerwehr.</p>
@@ -972,7 +1150,7 @@ function memberDlg(){const m=mdraft,isNew=!S.members.some(x=>x.id===m.id),have={
   <div class="err" id="formErr"></div>
   <div class="actions">${isNew?'':`<button class="btn danger" data-act="mdel" data-id="${m.id}">Löschen</button>`}<span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="msave">Speichern</button></div>`);
   zugangBlock(m).then(h=>{const z=$('#zugBlock');if(z&&mdraft===m)z.innerHTML=h})}
-function readMember(){const m=mdraft;m.name=$('#m_name').value.trim();m.geb=$('#m_geb').value;m.rang=$('#m_rang').value;m.funktion=[...[...document.querySelectorAll('.m_fn:checked')].map(c=>c.value),...$('#m_funktion').value.split(',').map(x=>x.trim()).filter(Boolean)].join(', ');m.aktiv=$('#m_aktiv').checked;
+function readMember(){const m=mdraft;m.name=$('#m_name').value.trim();m.geb=$('#m_geb').value;m.eintritt=$('#m_ein').value;m.rang=$('#m_rang').value;m.funktion=[...[...document.querySelectorAll('.m_fn:checked')].map(c=>c.value),...$('#m_funktion').value.split(',').map(x=>x.trim()).filter(Boolean)].join(', ');m.aktiv=$('#m_aktiv').checked;
   readFe(m);m.ausb=[...document.querySelectorAll('.a_row')].filter(r=>r.querySelector('[type=checkbox]').checked).map(r=>({n:r.querySelector('[type=checkbox]').value,jahr:r.querySelector('[type=number]').value.trim()}))}
 
 /* Orte im Landkreis Kronach nach der Wikipedia-Liste der Orte im Landkreis Kronach, ergänzt um Neuglosberg */
@@ -1016,7 +1194,7 @@ function render(){
   if(!TABS[area].some(t=>t[0]===tab))tab=TABS[area][0][0];
   {const N={ich:'Persönlich',kdt:'Kommandanten',tech:'Technik',jf:'Jugendfeuerwehr',kf:'Kinderfeuerwehr',verein:'Vereinsführung',tablet:'Fahrzeug-Tablet',jugend:'Jugendfeuerwehr'};document.body.classList.toggle('ro',RO());$('#areaLbl').textContent=N[area];$('#areaMenu').hidden=true;$('#areaBtn').setAttribute('aria-expanded','false');$('#areaBtn').disabled=erlaubt().length<2;$('#areaMenu').innerHTML=erlaubt().filter(k=>k!==area&&N[k]).map(k=>`<button data-act="area" data-id="${k}">${N[k]}</button>`).join('')}
   $('#tabsIn').innerHTML=TABS[area].map(t=>`<button data-act="tab" data-id="${t[0]}" aria-current="${t[0]===tab}">${t[1]}${/aufg$/.test(t[0])&&auOffen(area).length?` <span class="badge">${auOffen(area).length}</span>`:''}</button>`).join('');
-  $('#view').innerHTML={start:vStart,plan:vPlan,anw:vAnw,uebung:()=>vEvents('uebung'),einsatz:()=>vEvents('einsatz'),team:vTeam,docs:vDocs,p_start:vPStart,p_term:vPTerm,p_ausb:vPAusb,p_docs:vPDocs,p_geraete:vPGeraete,t_elektro:vElektro,aufg:()=>vAufg('kdt'),t_aufg:()=>vAufg('tech'),f_dash:vDash,k_start:vKStart,k_term:vKTerm,k_kinder:vKKinder,k_docs:vKDocs,j_start:vJStart,j_plan:vJPlan,j_mitgl:vJMitgl,j_docs:vJDocs,y_start:vYStart,y_term:vYTerm,y_docs:vYDocs,v_start:vVStart,v_term:vVTerm,v_aufg:()=>vAufg('verein'),t_start:vTStart,t_fahrz:vFahrz,t_geraete:vGeraete,t_pruef:vPruef,t_maengel:vMaengel}[tab]();
+  $('#view').innerHTML={start:vStart,plan:vPlan,anw:vAnw,uebung:()=>vEvents('uebung'),einsatz:()=>vEvents('einsatz'),team:vTeam,docs:vDocs,p_start:vPStart,p_term:vPTerm,p_ausb:vPAusb,p_docs:vPDocs,p_geraete:vPGeraete,v_sitz:vVSitz,v_passiv:vVPassiv,v_beschaff:vVBeschaff,t_elektro:vElektro,aufg:()=>vAufg('kdt'),t_aufg:()=>vAufg('tech'),f_dash:vDash,k_start:vKStart,k_term:vKTerm,k_kinder:vKKinder,k_docs:vKDocs,j_start:vJStart,j_plan:vJPlan,j_mitgl:vJMitgl,j_docs:vJDocs,y_start:vYStart,y_term:vYTerm,y_docs:vYDocs,v_start:vVStart,v_term:vVTerm,v_aufg:()=>vAufg('verein'),t_start:vTStart,t_fahrz:vFahrz,t_geraete:vGeraete,t_pruef:vPruef,t_maengel:vMaengel}[tab]();
 }
 
 /* ---------- Dialoge ---------- */
@@ -1053,7 +1231,7 @@ function formDlg(){const e=draft,intern=INTERN.includes(e.typ),ein=e.typ==='eins
   ${!MIT_ANW.includes(e.typ)?'':`<div><div class="head"><h3 style="flex:1">Anwesenheit</h3><button class="btn sm" data-act="alle">Alle anwesend</button></div>
    ${people.length?people.map(m=>`<div class="anw"><span>${esc(m.name)}</span><div class="seg" role="group" aria-label="${esc(m.name)}">${[['a','Da'],['e','Entsch.'],['f','Fehlt']].map(v=>`<button data-act="anw" data-id="${m.id}" data-v="${v[0]}" aria-pressed="${e.anw[m.id]===v[0]}">${v[1]}</button>`).join('')}</div></div>`).join(''):(kin?'<p class="muted">Lege zuerst unter „Kinder“ die Kinder an.</p>':jug?'<p class="muted">Lege zuerst unter „Mitglieder“ Jugendliche an.</p>':'<p class="muted">Lege zuerst unter „Mannschaft“ Personen an.</p>')}</div>`}
   <div class="err" id="formErr"></div>
-  <div class="actions">${isNew?'':'<button class="btn danger" data-act="edel">Löschen</button>'}<span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="save">Speichern</button></div>`)}
+  <div class="actions">${isNew?'':'<button class="btn danger" data-act="edel">Löschen</button>'}${!isNew&&e.typ==='vorstand'&&(SESS.keys||{}).verein?`<button class="btn" data-act="sitzgo" data-id="${e.id}">Sitzung öffnen</button>`:''}<span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="save">Speichern</button></div>`)}
 function readForm(){const e=draft,v=id=>$('#'+id)?$('#'+id).value.trim():'';
   e.typ=v('f_typ');e.datum=v('f_datum');e.zeit=v('f_zeit');e.ende=v('f_ende');e.bis=v('f_bis');if(e.bis<=e.datum)e.bis='';e.gruppe=v('f_gruppe');e.kleid=v('f_kleid');e.titel=v('f_titel');e.ort=v('f_ort');e.leiter=v('f_leiter');e.notiz=v('f_notiz');
   if($('#f_frei'))e.frei=$('#f_frei').checked;
@@ -1189,7 +1367,7 @@ function expDlg(){const c=crewPlan(year).length,k=kdtPlan(year).length;
 /* ---------- Bereich Technik ---------- */
 const TABS={kf:[['k_start','Übersicht'],['k_term','Termine'],['k_kinder','Kinder'],['k_docs','Dokumente']],
   jf:[['j_start','Übersicht'],['j_plan','Übungsplan'],['j_mitgl','Mitglieder'],['j_docs','Dokumente']],
-  verein:[['v_start','Übersicht'],['v_term','Termine'],['v_aufg','Offene Punkte']],
+  verein:[['v_start','Übersicht'],['v_term','Termine'],['v_sitz','Sitzungen'],['v_aufg','Offene Punkte'],['v_beschaff','Beschaffungen'],['v_passiv','Passive Mitglieder']],
   jugend:[['y_start','Übersicht'],['y_term','Termine'],['y_docs','Unterlagen']],
   tablet:[['f_dash','Dashboard'],['t_fahrz','Fahrzeuge & Rollcontainer'],['t_geraete','Geräte'],['t_pruef','Prüfungen'],['t_elektro','Elektroprüfung'],['t_maengel','Mängel']],
   ich:[['p_start','Übersicht'],['p_term','Termine'],['p_ausb','Lehrgänge'],['p_geraete','Geräte'],['p_docs','Unterlagen']],
@@ -1593,7 +1771,7 @@ function vPStart(){const m=ich();if(!m)return vPWahl();const y=new Date().getFul
   const next=meineEv(m).filter(e=>evBis(e)>=t).slice(0,5),eins=evs('einsatz',y).filter(e=>(e.anw||{})[m.id]==='a').length,auf=au().filter(a=>!a.erledigt&&a.wer===m.name);
   return `<div class="panel me"><div class="txt"><h2>${esc(m.name)}</h2><div class="muted">${esc(m.rang||'ohne Dienstgrad')}${m.geb?' · geb. '+dmy(m.geb)+' ('+alter(m.geb)+' Jahre)':''}</div><div class="tags">${fnBadges(m)||'<span class="muted small">keine Funktion eingetragen</span>'}</div></div><button class="btn sm" data-act="logout">Abmelden</button></div>
   <div class="stats"><div class="panel stat"><b>${q.p} %</b>Übungsbeteiligung ${y}</div><div class="panel stat"><b>${q.a} von ${q.ue.length}</b>Übungen besucht</div><div class="panel stat"><b>${eins}</b>Einsätze ${y}</div><button class="panel stat statbtn" data-act="tab" data-id="p_ausb"><b>${(m.ausb||[]).length}</b>Lehrgänge</button><div class="panel stat${auf.length?' alarm':''}"><b>${auf.length}</b>Aufgaben für mich</div></div>
-  ${auf.length?`<div class="head"><h2>Meine Aufgaben</h2></div><ul class="list panel">${auf.map(a=>`<li><div class="row">${a.bis?dtBlock(a.bis):'<span class="dt"><b>–</b><i>ohne Termin</i></span>'}<span class="txt"><strong>${esc(a.text)}</strong><span class="muted small">${a.area==='kdt'?'Kommandanten':'Technik'}</span>${a.prio==='dringend'?'<span class="tags"><span class="tag bad">dringend</span></span>':''}</span></div></li>`).join('')}</ul>`:''}
+  ${auf.length?`<div class="head"><h2>Meine Aufgaben</h2></div><ul class="list panel">${auf.map(a=>`<li><div class="row">${a.bis?dtBlock(a.bis):'<span class="dt"><b>–</b><i>ohne Termin</i></span>'}<span class="txt"><strong>${esc(a.text)}</strong><span class="muted small">${a.area==='kdt'?'Kommandanten':a.area==='verein'?'Vereinsführung':'Technik'}</span>${a.prio==='dringend'?'<span class="tags"><span class="tag bad">dringend</span></span>':''}</span></div></li>`).join('')}</ul>`:''}
   <div class="head"><h2>Nächste Termine</h2><button class="btn" data-act="tab" data-id="p_term">Alle anzeigen</button></div>
   ${next.length?`<ul class="list panel">${next.map(e=>pRow(e,m)).join('')}</ul>`:'<p class="panel muted">Keine kommenden Termine eingetragen.</p>'}
   <p class="muted small" style="margin:0">Deine Angaben pflegt der Kommandant. Stimmt etwas nicht, sag ihm Bescheid.</p>${pwKnopf()}`}
@@ -1855,7 +2033,7 @@ function kfAct(a,id,b){
 /* ================= Vereinsführung ================= */
 const vEvs=y=>evs(null,y).filter(e=>VTYP.includes(e.typ));
 function vVStart(){const t=today(),kom=vEvs().filter(e=>evBis(e)>=t),o=auOffen('verein');
-  return `<div class="stats"><button class="panel stat statbtn${o.length?' alarm':''}" data-act="tab" data-id="v_aufg"><b>${o.length}</b>offene Punkte</button><button class="panel stat statbtn" data-act="tab" data-id="v_term"><b>${kom.length}</b>kommende Termine</button><div class="panel stat"><b>${S.members.filter(istVorst).length}</b>in der Vorstandschaft</div></div>
+  return `<div class="stats"><button class="panel stat statbtn${o.length?' alarm':''}" data-act="tab" data-id="v_aufg"><b>${o.length}</b>offene Punkte</button><button class="panel stat statbtn" data-act="tab" data-id="v_term"><b>${kom.length}</b>kommende Termine</button><button class="panel stat statbtn" data-act="tab" data-id="v_sitz"><b>${offeneThemen().length}</b>Themen für die nächste Sitzung</button><div class="panel stat"><b>${S.members.filter(istVorst).length}</b>in der Vorstandschaft</div></div>
   <div class="head"><h2>Nächste Termine</h2><button class="btn" data-act="tab" data-id="v_term">Alle anzeigen</button><button class="btn" data-act="new" data-typ="verein">Vereinsveranstaltung</button><button class="btn pri" data-act="new" data-typ="vorstand">Sitzung planen</button></div>
   ${evList(kom.slice(0,5),'Keine kommenden Termine eingetragen.')}
   ${aufgBox('verein')}`}
@@ -1931,6 +2109,10 @@ const done=msg=>{save();render();if(msg)toast(msg)};
 
 document.addEventListener('click',async ev=>{if(!ev.target.closest('#areasw')&&$('#areaMenu')&&!$('#areaMenu').hidden){$('#areaMenu').hidden=true;$('#areaBtn').setAttribute('aria-expanded','false')}const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
   if(area==='ich'&&a==='gedit'){const g=S.geraete.find(x=>x.id===id);if(g)geraetView(g);return}
+  if(a==='tab')sitzId=null;
+  if(a==='sitzgo'){$('#dlg').close();area='verein';tab='v_sitz';sitzId=id;render();window.scrollTo(0,0);return}
+  if(vsAct(a,id))return;
+  if(bsAct(a,id))return;
   if(a==='pwdlg'){pwDlg();return}
   if(a==='pwset'){pwSetzen();return}
   if(elAct(a,id))return;
