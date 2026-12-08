@@ -449,7 +449,7 @@ const VTYP=['vorstand','verein','fest'], EIGENTYP=['jugend','kinder',...VTYP]; /
 const vmEvents=()=>S.events.filter(e=>VTYP.includes(e.typ)&&!INTERN.includes(e.typ)&&e.frei).map(e=>Object.assign({},e,{anw:{},anwNotiz:{},notiz:''}));
 function partKdt(full){full.events=full.events.filter(e=>!EIGENTYP.includes(e.typ));full.aufgaben=(full.aufgaben||[]).filter(a=>a.area!=='verein');delete full.jugend;delete full.kinder;delete full.vthemen;delete full.vpassiv;delete full.vbeschaff;return full}
 function partTech(){return {geraete:S.geraete,maengel:S.maengel,fahrzeuge:S.fahrzeuge,rcinfo:S.rcinfo||{},lager:S.lager,aufgaben:(S.aufgaben||[]).filter(a=>a.area==='tech'),members:S.members.map(minMember),dash:calcDash(),fk:bildFk()}}
-function partGl(){const g=S.geraete.map(g=>({id:g.id,name:g.name,eigen:g.eigen,norm:g.norm,kat:g.kat,auf:g.auf,sub:g.sub,anz:g.anz,zustand:g.zustand,inv:g.inv,inhalt:g.inhalt||[],bilder:g.bilder||[],notiz:g.notiz||''}));
+function partGl(){const g=gIn().map(g=>({id:g.id,name:g.name,eigen:g.eigen,norm:g.norm,kat:g.kat,auf:g.auf,sub:g.sub,anz:g.anz,zustand:g.zustand,inv:g.inv,inhalt:g.inhalt||[],bilder:g.bilder||[],notiz:g.notiz||''}));
   return {geraete:g,lager:S.lager,fk:fkFor(g.flatMap(x=>x.bilder))}}
 function partMann(){const docs=S.docs.filter(d=>d.frei||S.events.some(e=>(e.docs||[]).includes(d.id)&&!INTERN.includes(e.typ)&&e.frei&&((e.docvis||{})[d.id]||'nach')!=='kdt'));
   return {members:S.members.map(minMember),fk:fkFor(docs.map(d=>d.id)),docs,
@@ -496,7 +496,7 @@ async function openData(sess){const st=getStore(),B=st.blobs;blobCache={};gelade
   if(need?!B[need]:!B.mann&&!B.tech)throw new Error('Noch keine Daten auf diesem Gerät. Bitte mit Internetverbindung erneut anmelden.');
   const leer=()=>({members:[],events:[],docs:[],ordner:[],geraete:[],maengel:[],fahrzeuge:[],rcinfo:{},lager:JSON.parse(JSON.stringify(LAGER_STD)),aufgaben:[],fk:{},sample:false,aktivImport:1,bspWeg:1});
   if(sess.role==='kdt'){S=await get('kdt',K.kdt);S.fk=Object.assign({},tech&&tech.fk,S.fk);if(tech)Object.assign(S,{geraete:tech.geraete,maengel:tech.maengel,fahrzeuge:tech.fahrzeuge,rcinfo:tech.rcinfo||{},lager:tech.lager,aufgaben:(S.aufgaben||[]).filter(a=>a.area!=='tech').concat(tech.aufgaben||[])});
-    S.events.forEach(e=>{if(!TYP[e.typ])e.typ='verein';e.docs=e.docs||[];e.docvis=e.docvis||{}});S.ordner=S.ordner||[];techInit();stammImport();bspWeg();dpImport();tsfImport();inhImport();funkImport();korr2026();if(elMig())setTimeout(save,0);
+    S.events.forEach(e=>{if(!TYP[e.typ])e.typ='verein';e.docs=e.docs||[];e.docvis=e.docvis||{}});S.ordner=S.ordner||[];techInit();stammImport();bspWeg();dpImport();tsfImport();inhImport();funkImport();korr2026();if(elMig())setTimeout(save,0);if(leImport())setTimeout(save,0);
     /* Umbau für Jugendfeuerwehr und Vereinsführung: fehlende Schlüssel anlegen, danach Zugänge neu verpacken */
     for(const k of ALLKEYS)if(!S.sec.keys[k]){S.sec.keys[k]=await newKey();umbau=true}
     S.members.forEach(m=>{const n=fns(m).map(fnNeu).join(', ');if(n!==(m.funktion||''))m.funktion=n});
@@ -1194,7 +1194,7 @@ function render(){
   if(!TABS[area].some(t=>t[0]===tab))tab=TABS[area][0][0];
   {const N={ich:'Persönlich',kdt:'Kommandanten',tech:'Technik',jf:'Jugendfeuerwehr',kf:'Kinderfeuerwehr',verein:'Vereinsführung',tablet:'Fahrzeug-Tablet',jugend:'Jugendfeuerwehr'};document.body.classList.toggle('ro',RO());$('#areaLbl').textContent=N[area];$('#areaMenu').hidden=true;$('#areaBtn').setAttribute('aria-expanded','false');$('#areaBtn').disabled=erlaubt().length<2;$('#areaMenu').innerHTML=erlaubt().filter(k=>k!==area&&N[k]).map(k=>`<button data-act="area" data-id="${k}">${N[k]}</button>`).join('')}
   $('#tabsIn').innerHTML=TABS[area].map(t=>`<button data-act="tab" data-id="${t[0]}" aria-current="${t[0]===tab}">${t[1]}${/aufg$/.test(t[0])&&auOffen(area).length?` <span class="badge">${auOffen(area).length}</span>`:''}</button>`).join('');
-  $('#view').innerHTML={start:vStart,plan:vPlan,anw:vAnw,uebung:()=>vEvents('uebung'),einsatz:()=>vEvents('einsatz'),team:vTeam,docs:vDocs,p_start:vPStart,p_term:vPTerm,p_ausb:vPAusb,p_docs:vPDocs,p_geraete:vPGeraete,v_sitz:vVSitz,v_passiv:vVPassiv,v_beschaff:vVBeschaff,t_elektro:vElektro,aufg:()=>vAufg('kdt'),t_aufg:()=>vAufg('tech'),f_dash:vDash,k_start:vKStart,k_term:vKTerm,k_kinder:vKKinder,k_docs:vKDocs,j_start:vJStart,j_plan:vJPlan,j_mitgl:vJMitgl,j_docs:vJDocs,y_start:vYStart,y_term:vYTerm,y_docs:vYDocs,v_start:vVStart,v_term:vVTerm,v_aufg:()=>vAufg('verein'),t_start:vTStart,t_fahrz:vFahrz,t_geraete:vGeraete,t_pruef:vPruef,t_maengel:vMaengel}[tab]();
+  $('#view').innerHTML={start:vStart,plan:vPlan,anw:vAnw,uebung:()=>vEvents('uebung'),einsatz:()=>vEvents('einsatz'),team:vTeam,docs:vDocs,p_start:vPStart,p_term:vPTerm,p_ausb:vPAusb,p_docs:vPDocs,p_geraete:vPGeraete,v_sitz:vVSitz,v_passiv:vVPassiv,v_beschaff:vVBeschaff,t_elektro:vElektro,t_leinen:vLeinen,aufg:()=>vAufg('kdt'),t_aufg:()=>vAufg('tech'),f_dash:vDash,k_start:vKStart,k_term:vKTerm,k_kinder:vKKinder,k_docs:vKDocs,j_start:vJStart,j_plan:vJPlan,j_mitgl:vJMitgl,j_docs:vJDocs,y_start:vYStart,y_term:vYTerm,y_docs:vYDocs,v_start:vVStart,v_term:vVTerm,v_aufg:()=>vAufg('verein'),t_start:vTStart,t_fahrz:vFahrz,t_geraete:vGeraete,t_pruef:vPruef,t_maengel:vMaengel}[tab]();
 }
 
 /* ---------- Dialoge ---------- */
@@ -1369,10 +1369,10 @@ const TABS={kf:[['k_start','Übersicht'],['k_term','Termine'],['k_kinder','Kinde
   jf:[['j_start','Übersicht'],['j_plan','Übungsplan'],['j_mitgl','Mitglieder'],['j_docs','Dokumente']],
   verein:[['v_start','Übersicht'],['v_term','Termine'],['v_sitz','Sitzungen'],['v_aufg','Offene Punkte'],['v_beschaff','Beschaffungen'],['v_passiv','Passive Mitglieder']],
   jugend:[['y_start','Übersicht'],['y_term','Termine'],['y_docs','Unterlagen']],
-  tablet:[['f_dash','Dashboard'],['t_fahrz','Fahrzeuge & Rollcontainer'],['t_geraete','Geräte'],['t_pruef','Prüfungen'],['t_elektro','Elektroprüfung'],['t_maengel','Mängel']],
+  tablet:[['f_dash','Dashboard'],['t_fahrz','Fahrzeuge & Rollcontainer'],['t_geraete','Geräte'],['t_pruef','Prüfungen'],['t_elektro','Elektroprüfung'],['t_leinen','Leinen'],['t_maengel','Mängel']],
   ich:[['p_start','Übersicht'],['p_term','Termine'],['p_ausb','Lehrgänge'],['p_geraete','Geräte'],['p_docs','Unterlagen']],
   kdt:[['start','Übersicht'],['plan','Jahresplan'],['uebung','Übungen'],['anw','Anwesenheit'],['einsatz','Einsätze'],['team','Mannschaft'],['docs','Dokumente'],['aufg','Offene Aufgaben']],
-  tech:[['t_start','Übersicht'],['t_fahrz','Fahrzeuge & Rollcontainer'],['t_geraete','Geräte'],['t_pruef','Prüfungen'],['t_elektro','Elektroprüfung'],['t_maengel','Mängel'],['t_aufg','Offene Aufgaben']]};
+  tech:[['t_start','Übersicht'],['t_fahrz','Fahrzeuge & Rollcontainer'],['t_geraete','Geräte'],['t_pruef','Prüfungen'],['t_elektro','Elektroprüfung'],['t_leinen','Leinen'],['t_maengel','Mängel'],['t_aufg','Offene Aufgaben']]};
 /* Gerätebezeichnungen in Anlehnung an die genormte feuerwehrtechnische Beladung (DIN 14530, TSF/TSF-L) */
 const NORM={
  'Löschgerät und Pumpen':['Tragkraftspritze PFPN 10-1000','Tauchmotorpumpe TP 4/1','Kübelspritze A 10','Feuerlöscher PG 6 (Pulver)','Feuerlöscher K 5 (Kohlendioxid)','Zumischer Z 2','Schaumstrahlrohr S 2','Schaumstrahlrohr M 2','Schaummittelbehälter 20 l','Löschrucksack','Feuerpatsche'],
@@ -1396,7 +1396,7 @@ const addMon=(s,n)=>{const d=toD(s);d.setMonth(d.getMonth()+n);return iso(d)};
 const due=p=>p.letzte?addMon(p.letzte,+p.intervall||12):'';
 const tage=s=>Math.round((toD(s)-toD(today()))/864e5);
 function pst(p){const d=due(p);if(!d)return ['bad','noch nie geprüft'];const t=tage(d);return t<0?['bad','überfällig seit '+(-t)+(t===-1?' Tag':' Tagen')]:t<=30?['termin',t===0?'heute fällig':'fällig in '+t+(t===1?' Tag':' Tagen')]:['frei','in Ordnung']}
-const checks=()=>S.geraete.flatMap(g=>(g.pruef||[]).map(p=>({g,p,d:due(p)}))).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0'));
+const checks=()=>gIn().flatMap(g=>(g.pruef||[]).map(p=>({g,p,d:due(p)}))).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0'));
 const offen=()=>S.maengel.filter(m=>!m.erledigt).sort((a,b)=>(b.prio==='dringend')-(a.prio==='dringend')||b.datum.localeCompare(a.datum));
 const gname=id=>{const g=S.geraete.find(g=>g.id===id);return g?g.name:'Allgemein'};
 function sampleTech(){const y=new Date().getFullYear(),m=(n,mo,d)=>(y-n)+'-'+pad(mo)+'-'+pad(d),P=(name,intervall,letzte)=>({id:uid(),name,intervall,letzte});
@@ -1429,7 +1429,7 @@ const mangelRow=m=>`<li class="frow"><button class="row" data-act="xedit" data-i
 const sampleNote=()=>S.sample?'<div class="note"><span><strong>Beispieldaten.</strong> Die Geräte im TSF-L, alle Prüfungen und die Mängel sind erfunden. Die Beladung der Rollcontainer ist echt und bleibt beim Entfernen erhalten.</span><button class="btn sm" data-act="clear">Beispieldaten entfernen</button></div>':'';
 function vTStart(){const c=checks(),f=c.filter(x=>pst(x.p)[0]!=='frei'),o=offen();
   return `${sampleNote()}
-  <div class="stats"><div class="panel stat"><b>${S.geraete.length}</b>Geräte</div><div class="panel stat"><b>${S.geraete.filter(g=>g.zustand==='ok').length}</b>einsatzbereit</div><button class="panel stat statbtn${f.length?' alarm':''}" data-act="tab" data-id="t_pruef"><b>${f.length}</b>Prüfungen fällig</button><button class="panel stat statbtn${elFaellig().length?' alarm':''}" data-act="tab" data-id="t_elektro"><b>${elFaellig().length}</b>Elektroprüfung fällig</button><button class="panel stat statbtn${o.length?' alarm':''}" data-act="tab" data-id="t_maengel"><b>${o.length}</b>offene Mängel</button><button class="panel stat statbtn${auOffen('tech').length?' alarm':''}" data-act="tab" data-id="t_aufg"><b>${auOffen('tech').length}</b>offene Aufgaben</button></div>
+  <div class="stats"><div class="panel stat"><b>${gIn().length}</b>Geräte</div><div class="panel stat"><b>${gIn().filter(g=>g.zustand==='ok').length}</b>einsatzbereit</div><button class="panel stat statbtn${f.length?' alarm':''}" data-act="tab" data-id="t_pruef"><b>${f.length}</b>Prüfungen fällig</button><button class="panel stat statbtn${leFaellig().length?' alarm':''}" data-act="tab" data-id="t_leinen"><b>${leFaellig().length}</b>Leinen prüfen</button><button class="panel stat statbtn${elFaellig().length?' alarm':''}" data-act="tab" data-id="t_elektro"><b>${elFaellig().length}</b>Elektroprüfung fällig</button><button class="panel stat statbtn${o.length?' alarm':''}" data-act="tab" data-id="t_maengel"><b>${o.length}</b>offene Mängel</button><button class="panel stat statbtn${auOffen('tech').length?' alarm':''}" data-act="tab" data-id="t_aufg"><b>${auOffen('tech').length}</b>offene Aufgaben</button></div>
   <div class="head"><h2>Fahrzeuge</h2></div>
   ${fz().length?`<ul class="list panel">${fzSortiert().map(fzCard).join('')}</ul>`:'<p class="panel muted">Noch kein Fahrzeug angelegt.</p>'}
   ${rcBlock()}
@@ -1447,10 +1447,10 @@ function txtHit(txt,words){const toks=nrm(gf.q).split(/\s+/).filter(Boolean),hay
   return toks.every(t=>t.length<=2?w.includes(t):hay.includes(t)||hay.includes(t.replace(/(en|e|n)$/,'')))}
 /* Treffer im Inhalt je Gerät, für Anzeige und Stückzahl */
 let gHits={};
-function gMatch(g){let ok=true;gHits[g.id]=null;
+function gMatch(g){let ok=true;gHits[g.id]=null;if(gf.zust==='ausges'?!g.ausges:!!g.ausges)return false;
   if(gf.q.trim()){const self=txtHit([g.name,g.norm,g.kat,ortStr(g),g.inv,g.notiz].join(' '),nrm(g.name));
     if(!self){const h=(g.inhalt||[]).map((x,i)=>txtHit(x.n,nrm(x.n))?i:-1).filter(i=>i>=0);if(!h.length)return false;gHits[g.id]=h}}
-  if(gf.kat&&g.kat!==gf.kat)return false;if(gf.zust&&g.zustand!==gf.zust)return false;
+  if(gf.kat&&g.kat!==gf.kat)return false;if(gf.zust&&gf.zust!=='ausges'&&g.zustand!==gf.zust)return false;
   if(gf.auf&&(g.auf||'')!==gf.auf)return false;if(gf.sub&&(g.sub||'')!==gf.sub)return false;
   if(gf.pruef==='faellig'&&!(g.pruef||[]).some(p=>pst(p)[0]!=='frei'))return false;
   if(gf.pruef==='ohne'&&(g.pruef||[]).length)return false;
@@ -1460,13 +1460,13 @@ const gAktiv=()=>Object.values(gf).some(Boolean);
 const stueck=l=>l.reduce((n,g)=>n+(+g.anz||1),0);
 function gRow(g,mitOrt){const ps=(g.pruef||[]).map(p=>({p,d:due(p)})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0'))[0],om=S.maengel.filter(m=>m.gid===g.id&&!m.erledigt).length,st=ps?pst(ps.p):null;
   return `<li><button class="row" data-act="gedit" data-id="${g.id}">${thumb(g)}<span class="txt"><strong>${(+g.anz||1)>1?`<span class="anz">${+g.anz} ×</span> `:''}${esc(g.name)}</strong><span class="muted small">${esc([g.eigen&&g.norm?g.norm:'',mitOrt?ortStr(g)||'ohne Zuordnung':'',g.kat,g.inv].filter(Boolean).join(' · '))}</span>${/^Norm: /.test(g.notiz||'')?`<span class="muted small">${esc(g.notiz)}</span>`:''}
-  <span class="tags"><span class="tag ${ZCLS[g.zustand]}">${ZUST[g.zustand]}</span>${ps?`<span class="tag ${st[0]==='frei'?'':st[0]}">${esc(ps.p.name)}: ${st[0]==='frei'?'fällig '+dmy(ps.d):st[1]}</span>`:''}${g.el&&g.el.an?`<span class="tag ${elSt(g)[0]==='frei'?'':elSt(g)[0]}">⚡ ${elSt(g)[0]==='frei'?'Elektro bis '+dmy(g.el.faellig):'Elektro: '+elSt(g)[1]}</span>`:''}${om?`<span class="tag bad">${om} offene${om===1?'r Mangel':' Mängel'}</span>`:''}</span></span></button>${inhBlock(g)}</li>`}
+  <span class="tags">${g.ausges?`<span class="tag bad">${AUS_ART[g.ausges.art]} ${dmy(g.ausges.datum)}</span>`:`<span class="tag ${ZCLS[g.zustand]}">${ZUST[g.zustand]}</span>`}${g.ausges?'':ps?`<span class="tag ${st[0]==='frei'?'':st[0]}">${esc(ps.p.name)}: ${st[0]==='frei'?'fällig '+dmy(ps.d):st[1]}</span>`:''}${g.el&&g.el.an?`<span class="tag ${elSt(g)[0]==='frei'?'':elSt(g)[0]}">⚡ ${elSt(g)[0]==='frei'?'Elektro bis '+dmy(g.el.faellig):'Elektro: '+elSt(g)[1]}</span>`:''}${om?`<span class="tag bad">${om} offene${om===1?'r Mangel':' Mängel'}</span>`:''}</span></span></button>${inhBlock(g)}</li>`}
 function inhBlock(g){const l=g.inhalt||[];if(!l.length)return '';const h=gHits[g.id]||[],k='inh-'+g.id,n=inhStk(g);
   return `<details class="inh" data-k="${k}"${h.length||gOpen.has(k)?' open':''}><summary><span>Inhalt</span><span class="cnt">${l.length} ${l.length===1?'Position':'Positionen'} · ${n} Teile${(+g.anz||1)>1?' je Stück':''}</span></summary>
   <ul>${l.map((x,i)=>`<li class="${h.includes(i)?'hit':''}"><span class="ia">${x.anz?x.anz+' ×':'–'}</span><span>${esc(x.n)}</span></li>`).join('')}</ul></details>`}
 const gInfo=l=>{const f=l.filter(g=>(g.pruef||[]).some(p=>pst(p)[0]!=='frei')).length;return `${stueck(l)} Stück${f?` · <span style="color:var(--warn)">${f} mit fälliger Prüfung</span>`:''}`};
-function gTree(){gHits={};const tops=[...new Set([...lagerTops(),...S.geraete.map(g=>g.auf||'')])];
-  return tops.map(a=>{const all=S.geraete.filter(g=>(g.auf||'')===a),subs=[...(LAGER[a]||[]),...new Set(all.map(g=>g.sub||'').filter(x=>x&&!(LAGER[a]||[]).includes(x)))],direkt=all.filter(g=>!g.sub);
+function gTree(){gHits={};const tops=[...new Set([...lagerTops(),...gIn().map(g=>g.auf||'')])];
+  return tops.map(a=>{const all=gIn().filter(g=>(g.auf||'')===a),subs=[...(LAGER[a]||[]),...new Set(all.map(g=>g.sub||'').filter(x=>x&&!(LAGER[a]||[]).includes(x)))],direkt=all.filter(g=>!g.sub);
     if(!a&&!all.length)return '';
     return `<details class="lvl1" data-k="${esc(a)}"${gOpen.has(a)?' open':''}><summary><span>${esc(a||'Ohne Zuordnung')}</span><span class="cnt">${gInfo(all)}</span></summary><div class="body">
      ${subs.map(x=>{const l=all.filter(g=>g.sub===x),k=a+' · '+x;return `<details class="lvl2" data-k="${esc(k)}"${gOpen.has(k)?' open':''}><summary><span>${esc(x)}</span><span class="cnt">${gInfo(l)}</span></summary>${l.length?`<ul class="list">${l.map(g=>gRow(g)).join('')}</ul>`:'<p class="muted small" style="margin:0;padding:0 12px 10px">Hier ist noch nichts verlastet.</p>'}</details>`}).join('')}
@@ -1485,7 +1485,7 @@ function vGeraete(){const subs=LAGER[gf.auf]||[];
    ${sel('gf_kat','Kategorie: alle',KAT.filter(k=>S.geraete.some(g=>g.kat===k)).map(k=>[k,k]),gf.kat)}
    ${sel('gf_auf','Verlastet im: alle',lagerTops().map(o=>[o,o]),gf.auf)}
    ${subs.length?sel('gf_sub','Verlastungsort: alle',subs.map(o=>[o,o]),gf.sub):`<select id="gf_sub" aria-label="Verlastungsort" disabled><option>${gf.auf?'kein Verlastungsort hinterlegt':'Verlastungsort: erst „Verlastet im“ wählen'}</option></select>`}
-   ${sel('gf_zust','Zustand: alle',Object.keys(ZUST).map(k=>[k,ZUST[k]]),gf.zust)}
+   ${sel('gf_zust','Zustand: alle',[...Object.keys(ZUST).map(k=>[k,ZUST[k]]),['ausges','ausgesondert (ausgemustert/entsorgt)']],gf.zust)}
    ${sel('gf_pruef','Prüfstand: alle',[['faellig','Prüfung fällig oder überfällig'],['ohne','ohne hinterlegte Prüfung'],['mangel','mit offenem Mangel']],gf.pruef)}</div>
   <div id="gres" class="gres">${gResults()}</div>`}
 /* Persönlich › Geräte: dieselbe Suche wie in der Technik, nur zum Lesen */
@@ -1497,10 +1497,10 @@ function vPGeraete(){const subs=LAGER[gf.auf]||[];
    ${sel('gf_kat','Kategorie: alle',KAT.filter(k=>S.geraete.some(g=>g.kat===k)).map(k=>[k,k]),gf.kat)}
    ${sel('gf_auf','Verlastet im: alle',lagerTops().map(o=>[o,o]),gf.auf)}
    ${subs.length?sel('gf_sub','Verlastungsort: alle',subs.map(o=>[o,o]),gf.sub):`<select id="gf_sub" aria-label="Verlastungsort" disabled><option>${gf.auf?'kein Verlastungsort hinterlegt':'Verlastungsort: erst „Verlastet im“ wählen'}</option></select>`}
-   ${sel('gf_zust','Zustand: alle',Object.keys(ZUST).map(k=>[k,ZUST[k]]),gf.zust)}</div>
+   ${sel('gf_zust','Zustand: alle',[...Object.keys(ZUST).map(k=>[k,ZUST[k]]),['ausges','ausgesondert (ausgemustert/entsorgt)']],gf.zust)}</div>
   <div id="gres" class="gres">${S.geraete.length?gResults():'<p class="panel muted">Die Geräteliste ist noch nicht verfügbar. Sie erscheint, sobald ein Kommandant oder der Gerätewart die App einmal mit der neuen Version geöffnet hat.</p>'}</div>`}
 /* ---------- Elektroprüfung (ortsveränderliche elektrische Betriebsmittel, DGUV Vorschrift 3) ---------- */
-const elGer=()=>S.geraete.filter(g=>g.el&&g.el.an).sort((a,b)=>(a.el.faellig||'0').localeCompare(b.el.faellig||'0')||a.name.localeCompare(b.name,'de',{numeric:true}));
+const elGer=()=>gIn().filter(g=>g.el&&g.el.an).sort((a,b)=>(a.el.faellig||'0').localeCompare(b.el.faellig||'0')||a.name.localeCompare(b.name,'de',{numeric:true}));
 function elSt(g){const d=(g.el||{}).faellig;if(!d)return ['bad','Fälligkeit fehlt'];const t=tage(d);
   return t<0?['bad','überfällig seit '+(-t)+(t===-1?' Tag':' Tagen')]:t<=30?['termin',t===0?'heute fällig':'fällig in '+t+(t===1?' Tag':' Tagen')]:['frei','gültig bis '+dmy(d)]}
 const elFaellig=()=>elGer().filter(g=>elSt(g)[0]!=='frei');
@@ -1522,7 +1522,7 @@ function elOkDlg(g){const e=g.el,nx=addMon(today(),12);
   openDlg(`<h2>Elektroprüfung eintragen</h2><p class="muted" style="margin:0">${esc(g.name)}${g.inv?' · '+esc(g.inv):''}</p>
   <div class="f"><label>Geprüft am<input type="date" id="el_l" value="${today()}"></label><label>Nächste Prüfung fällig am<input type="date" id="el_f" value="${nx}"></label></div>
   <p class="muted small" style="margin:0">Üblich sind 12 Monate, bei häufig benutzten Geräten auch kürzer.</p>
-  <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="elsave" data-id="${g.id}">Speichern</button></div>`)}
+  <div class="actions"><button class="btn danger" data-act="ausdlg" data-id="${g.id}|ausgemustert">Nicht bestanden – aussondern</button><span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="elsave" data-id="${g.id}">Speichern</button></div>`)}
 function elPdf(J){const doc=new J({unit:'mm',format:'a4'}),F=pdfSchrift(doc),L=14,R=196,W=R-L,AK=[179,24,45],l=elGer();
   const font=(b,s)=>{doc.setFont(F,b?'bold':'normal');doc.setFontSize(s)};
   const passt=(t,w)=>{t=clean(t||'');if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+'…')>w)t=t.slice(0,-1);return t.trimEnd()+'…'};
@@ -1555,6 +1555,168 @@ function elAct(a,id){
   if(a==='elok'){const g=S.geraete.find(x=>x.id===id);if(g)elOkDlg(g);return true}
   if(a==='elsave'){const g=S.geraete.find(x=>x.id===id),l=$('#el_l').value,f=$('#el_f').value;if(!g)return true;if(!f){toast('Bitte das nächste Fälligkeitsdatum eintragen');return true}g.el=Object.assign({},g.el,{an:true,letzte:l,faellig:f});$('#dlg').close();done('Elektroprüfung eingetragen');return true}
   return false}
+/* ================= Feuerwehrleinen: Prüfblatt (Sichtprüfung, mind. 1× jährlich und nach Absturz, max. 20 Jahre) ================= */
+const LE_K=['Keine Flecken','Keine mürben Stellen','Keine zerrissenen Fäden','Keine Einschnürung des Durchmessers','Keine Abnutzung','Spleiße (farbige Fäden) ohne Schäden','Holzknebel bzw. Karabinerhaken ohne Schäden'];
+const LE_W={ok:'i. O.',leicht:'leicht',nein:'nicht i. O.'};
+const istLeine=g=>!!g.leine||/feuerwehrleine|leinenbeutel/i.test((g.name||'')+' '+(g.norm||''));
+const leinen=()=>S.geraete.filter(g=>g.leine).sort((a,b)=>(!!a.leine.aus-!!b.leine.aus)||String(a.leine.nr||a.name).localeCompare(String(b.leine.nr||b.name),'de',{numeric:true}));
+const lePr=g=>[...((g.leine||{}).pr||[])].sort((a,b)=>a.datum.localeCompare(b.datum));
+const leLetzte=g=>{const l=lePr(g);return l[l.length-1]||null};
+const leAblauf=g=>g.leine&&g.leine.jahr?(+g.leine.jahr+20)+'-12-31':'';
+const leErg=p=>!p?'':p.b.includes('nein')?'nein':p.b.includes('leicht')?'leicht':'ok';
+function leSt(g){const L=g.leine||{};if(L.aus)return ['aus','ausgemustert am '+dmy(L.aus)];
+  const p=leLetzte(g),ab=leAblauf(g);
+  if(ab&&tage(ab)<0)return ['bad','20 Jahre überschritten – aussondern'];
+  if(L.absturz&&(!p||p.datum<L.absturz))return ['bad','nach Absturz sofort prüfen'];
+  if(p&&leErg(p)==='nein')return ['bad','letzte Prüfung nicht i. O.'];
+  if(!p)return ['bad','noch keine Prüfung'];
+  const f=addMon(p.datum,12),t=tage(f);
+  if(t<0)return ['bad','Prüfung überfällig seit '+dmy(f)];
+  if(t<=30)return ['termin','Prüfung fällig am '+dmy(f)];
+  if(ab&&tage(ab)<=365)return ['termin','Haltbarkeit endet '+ab.slice(0,4)];
+  return ['frei','geprüft bis '+dmy(f)]}
+const leFaellig=()=>leinen().filter(g=>!g.leine.aus&&leSt(g)[0]!=='frei');
+const leKurz=n=>{n=String(n||'').trim();const t=n.split(/\s+/);return t.length>1?t[0][0]+'. '+t.slice(1).join(' '):n};
+
+function vLeinen(){const l=leinen(),akt=l.filter(g=>!g.leine.aus),f=leFaellig(),ro=RO();
+  return `<div class="head"><h2>Feuerwehrleinen</h2><button class="btn" data-act="lepdfalle">Prüfprotokoll aller Leinen (PDF)</button></div>
+  <p class="muted small" style="margin:0">Sichtprüfung nach Absturz und mindestens 1× pro Jahr · Haltbarkeit max. 20 Jahre ab Herstellung. Neue Leinen legst du unter „Geräte“ an (z. B. „Feuerwehrleine FL 30 im Mehrzweckbeutel“).</p>
+  <div class="stats"><div class="panel stat"><b>${akt.length}</b>Leinen im Dienst</div><div class="panel stat${f.length?' alarm':''}"><b>${f.length}</b>Prüfung fällig oder Handlungsbedarf</div><div class="panel stat"><b>${l.length-akt.length}</b>ausgemustert</div></div>
+  ${l.length?`<ul class="list panel">${l.map(g=>{const L=g.leine,s=leSt(g),p=leLetzte(g);return `<li><div class="row" style="flex-wrap:wrap"><button class="row" style="flex:1;min-width:220px;padding:0;background:none;border:0;text-align:left;color:inherit;font:inherit" data-act="gedit" data-id="${g.id}"><span class="txt"><strong>${esc(L.nr?'Leine '+L.nr:g.name)}</strong>
+   <span class="muted small">${esc([L.hersteller,L.jahr?'Baujahr '+L.jahr:'',L.ausf,L.trag===true?'mit Tragleine':L.trag===false?'ohne Tragleine':'',ortStr(g)].filter(Boolean).join(' · '))}</span>
+   <span class="muted small">${p?'zuletzt geprüft '+dmy(p.datum)+' von '+esc(p.pruefer||'?')+' · '+LE_W[leErg(p)]:'noch keine Prüfung'}</span>
+   <span class="tags"><span class="tag ${s[0]==='aus'?'':s[0]}">${s[1]}</span>${L.absturz&&s[0]!=='aus'&&(!p||p.datum<L.absturz)?'':''}</span></span></button>
+   <span class="seg" style="gap:6px">${!ro&&!L.aus?`<button class="btn sm pri" data-act="leprue" data-id="${g.id}">Prüfung eintragen</button><button class="btn sm" data-act="leabst" data-id="${g.id}">Absturz</button>`:''}<button class="btn sm" data-act="lepdf" data-id="${g.id}">Prüfblatt</button></span></div></li>`}).join('')}</ul>`:'<p class="panel muted">Noch keine Feuerwehrleinen erfasst.</p>'}`}
+
+function lePruefDlg(g,pid){const p=pid?lePr(g).find(x=>x.id===pid):null,b=p?p.b:LE_K.map(()=>'ok'),bem=p?p.bem||{}:{};
+  openDlg(`<h2>Prüfung ${esc(g.leine.nr?'Leine '+g.leine.nr:g.name)}</h2><p class="muted small" style="margin:0">Sichtprüfung. Tippe je Merkmal das Ergebnis an. Bei Auffälligkeiten kurz notieren, was genau.</p>
+  <div class="f"><label>Prüfdatum<input type="date" id="le_dat" value="${esc(p?p.datum:today())}"></label><label>Prüfer/-in<input id="le_pr" list="le_namen" value="${esc(p?p.pruefer:(SESS.name||''))}"><datalist id="le_namen">${aktiv().map(m=>`<option value="${esc(m.name)}">`).join('')}</datalist></label></div>
+  <div class="panel sitzanw">${LE_K.map((k,i)=>`<div class="sarow lerow" data-i="${i}"><span>${k}</span><span class="seg">${Object.keys(LE_W).map(w=>`<button class="btn sm${b[i]===w?' on '+(w==='ok'?'a':w==='leicht'?'e':'f'):''}" data-act="lewert" data-id="${i}|${w}">${LE_W[w]}</button>`).join('')}</span>
+   <input class="le_bem" placeholder="Bemerkung (optional)" value="${esc(bem[i]||'')}" style="width:100%;margin-top:4px;${b[i]==='ok'&&!bem[i]?'display:none':''}"></div>`).join('')}</div>
+  <div class="f"><label class="wide">Notiz (optional)<textarea id="le_notiz" style="min-height:50px" placeholder="z. B. Leinenbeutel ersetzt">${esc(p?p.notiz||'':'')}</textarea></label></div>
+  <div class="err" id="formErr"></div>
+  <div class="actions">${p?`<button class="btn danger" data-act="leprdel" data-id="${g.id}|${p.id}">Prüfung löschen</button>`:''}<span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="leprsave" data-id="${g.id}|${p?p.id:''}">Speichern</button></div>`)}
+
+/* ---- PDF ---- */
+function leKopf(doc,F,L,R,titel,sub){const font=(b,z)=>{doc.setFont(F,b?'bold':'normal');doc.setFontSize(z)};let x=L,xr=R;
+  {const h=12;try{doc.addImage(LOGO,'PNG',L,7,h*LOGO_R,h);x=L+h*LOGO_R+6}catch(e){}}{const h=17,w=h*190/250;xr=R-w-6;try{doc.addImage(WAPPEN,'PNG',R-w,5,w,h)}catch(e){}}
+  const cx=(x+xr)/2;font(true,16);doc.setTextColor(30);doc.text(titel,cx,13,{align:'center'});font(false,8.6);doc.setTextColor(110);doc.text(sub,cx,18.5,{align:'center'});
+  doc.setDrawColor(179,24,45);doc.setLineWidth(.5);doc.line(L,24,R,24)}
+function leHaken(doc,x,y){doc.setDrawColor(30,120,60);doc.setLineWidth(.45);doc.line(x-1.6,y-1.4,x-.4,y);doc.line(x-.4,y,x+1.9,y-3.2)}
+function lePdfBlatt(doc,F,g,erste){const L=10,R=287,W=R-L,Lg=g.leine,pr=lePr(g),font=(b,z)=>{doc.setFont(F,b?'bold':'normal');doc.setFontSize(z)};
+  const passt=(t,w)=>{t=clean(t||'');if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+'…')>w)t=t.slice(0,-1);return t+'…'};
+  const N=Math.max(12,Math.min(20,pr.length+4)),seiten=[];for(let i=0;i<Math.max(1,pr.length);i+=N)seiten.push(pr.slice(i,i+N));
+  seiten.forEach((ps,si)=>{if(!erste||si)doc.addPage('a4','landscape');erste=false;
+    leKopf(doc,F,L,R,'Prüfblatt Feuerwehrleine','Freiwillige Feuerwehr Glosberg'+(seiten.length>1?' · Blatt '+(si+1)+' von '+seiten.length:''));
+    /* Stammdaten */
+    doc.setFillColor(238,238,240);doc.rect(L,27,W,19,'F');const fld=(lab,val,x,y,w)=>{font(true,7.6);doc.setTextColor(70);doc.text(lab,x,y);font(false,9.4);doc.setTextColor(25);doc.text(passt(val||'–',w),x,y+5)};
+    fld('Hersteller',Lg.hersteller,L+3,32,60);fld('Herstellungs-/Lieferjahr',Lg.jahr,L+70,32,35);fld('Lfd.-Nr.',Lg.nr,L+112,32,28);fld('Ausführung',[Lg.ausf,Lg.trag===true?'mit Tragleine':Lg.trag===false?'ohne Tragleine':''].filter(Boolean).join(', '),L+145,32,60);
+    fld('Zuletzt verlastet auf',Lg.verl||ortStr(g),L+210,32,64);
+    font(true,7.6);doc.setTextColor(70);doc.text('Ausgemustert am',L+3,43.5);font(false,8.6);doc.setTextColor(Lg.aus?179:25,Lg.aus?24:25,Lg.aus?45:25);doc.text(Lg.aus?dmy(Lg.aus)+(Lg.ausGrund?' – '+clean(Lg.ausGrund):''):'–',L+30,43.5);
+    if(leAblauf(g)){font(false,7.6);doc.setTextColor(90);doc.text('Haltbarkeit bis Ende '+leAblauf(g).slice(0,4),R-3,43.5,{align:'right'})}
+    /* Tabelle */
+    const lw=62,cw=(W-lw)/N,top=50,hd=14,rh=8.4;const cx=i=>L+lw+i*cw;
+    doc.setDrawColor(60);doc.setLineWidth(.25);
+    font(true,8.4);doc.setTextColor(30);doc.text('Gebrauchsprüfung',L+2,top+5);font(false,7.6);doc.text('Prüfdatum',L+lw-2,top+hd-2,{align:'right'});
+    let y=top+hd;doc.setFillColor(179,24,45);doc.rect(L,y,W,5,'F');font(true,7.6);doc.setTextColor(255);doc.text('Befund',L+lw+(W-lw)/2,y+3.6,{align:'center'});y+=5;
+    LE_K.forEach((k,r)=>{const yy=y+r*rh;if(r%2){doc.setFillColor(248,248,249);doc.rect(L,yy,W,rh,'F')}font(false,7.4);doc.setTextColor(40);const t=doc.splitTextToSize(k,lw-4);doc.text(t,L+lw-2,yy+(t.length>1?3.4:5.3),{align:'right'})});
+    const yb=y+LE_K.length*rh;doc.setFillColor(179,24,45);doc.rect(L,yb,W,5,'F');font(true,7.6);doc.setTextColor(255);doc.text('Handzeichen / Unterschrift',L+lw+(W-lw)/2,yb+3.6,{align:'center'});
+    const yh=yb+5,sh=11;font(false,7.6);doc.setTextColor(40);doc.text('Prüfer/-in',L+lw-2,yh+6.5,{align:'right'});doc.text('Kommandant/-in',L+lw-2,yh+sh+6.5,{align:'right'});
+    for(let i=0;i<N;i++){const p=ps[i],x0=cx(i),xm=x0+cw/2;if(!p)continue;
+      const d=toD(p.datum);font(true,7.2);doc.setTextColor(25);doc.text(pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.',xm,top+6,{align:'center'});doc.text(String(d.getFullYear()),xm,top+10.5,{align:'center'});
+      p.b.forEach((w,r)=>{const yy=y+r*rh,bm=(p.bem||{})[r];if(w==='ok'&&!bm)leHaken(doc,xm,yy+5.6);else{font(w==='nein',6.4);doc.setTextColor(...(w==='nein'?[179,24,45]:w==='leicht'?[160,100,0]:[30,30,30]));const t=doc.splitTextToSize(clean(bm||LE_W[w]),cw-1.4).slice(0,2);doc.text(t,xm,yy+(t.length>1?3.4:5.2),{align:'center'})}});
+      font(false,6.4);doc.setTextColor(30);doc.text(doc.splitTextToSize(clean(leKurz(p.pruefer)),cw-1.2).slice(0,2),xm,yh+4.4,{align:'center'});
+      if(p.kdt){doc.text(doc.splitTextToSize(clean(p.kdt),cw-1.2).slice(0,2),xm,yh+sh+4.4,{align:'center'})}}
+    /* Gitter */
+    doc.setDrawColor(70);doc.setLineWidth(.4);doc.rect(L,top,W,yh+2*sh-top);doc.setLineWidth(.2);doc.setDrawColor(120);
+    for(let i=0;i<=N;i++)doc.line(cx(i),top,cx(i),yh+2*sh);
+    [top+hd,y].concat(LE_K.map((_,r)=>y+(r+1)*rh)).concat([yh,yh+sh]).forEach(yy=>doc.line(L,yy,R,yy));
+    const ys=yh+2*sh+5;const notes=ps.filter(p=>p.notiz).map(p=>dmy(p.datum)+': '+p.notiz);if(notes.length){font(false,7.4);doc.setTextColor(70);doc.text(doc.splitTextToSize(clean('Notizen: '+notes.join(' · ')),W).slice(0,2),L,ys)}
+    font(false,7.2);doc.setTextColor(90);doc.text('Prüfverfahren: Sichtprüfung   ·   Prüf-Zeitabstand: nach Absturz / mind. 1× pro Jahr   ·   Haltbarkeit: max. 20 Jahre ab Herstellungsdatum',L,201);
+    doc.text('i. O. = Haken · „leicht“ = geringe Auffälligkeit, weiter verwendbar · rot = nicht in Ordnung',R,201,{align:'right'});
+    font(false,6.6);doc.setTextColor(150);doc.text('Stand: '+dmy(today()),L,206);doc.text('Feuerwehrleine '+clean(Lg.nr||g.name),R,206,{align:'right'})})}
+function lePdfUebersicht(doc,F){const L=10,R=287,W=R-L,l=leinen(),font=(b,z)=>{doc.setFont(F,b?'bold':'normal');doc.setFontSize(z)};
+  const passt=(t,w)=>{t=clean(t||'');if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+'…')>w)t=t.slice(0,-1);return t+'…'};
+  leKopf(doc,F,L,R,'Prüfprotokoll Feuerwehrleinen','Übersicht aller Feuerwehrleinen · Freiwillige Feuerwehr Glosberg · Stand '+dmy(today()));
+  const C=[['Lfd.-Nr.',0],['Hersteller',17],['Baujahr',47],['Haltbar bis',63],['Ausführung',82],['Verlastet',120],['Letzte Prüfung',156],['Prüfer/-in',179],['Befund',200],['Nächste Prüfung / Status',219]];
+  let y=30;doc.setFillColor(179,24,45);doc.rect(L,y,W,6.2,'F');font(true,7.6);doc.setTextColor(255);C.forEach(([t,x])=>doc.text(t,L+2+x,y+4.3));y+=6.2;
+  if(!l.length){font(false,9);doc.setTextColor(130);doc.text('Keine Feuerwehrleinen erfasst.',L+W/2,y+10,{align:'center'});y+=16}
+  l.forEach((g,i)=>{const Lg=g.leine,p=leLetzte(g),s=leSt(g),rh=7;if(y+rh>170){doc.addPage('a4','landscape');leKopf(doc,F,L,R,'Prüfprotokoll Feuerwehrleinen','Fortsetzung');y=30}
+    if(i%2){doc.setFillColor(247,247,248);doc.rect(L,y,W,rh,'F')}const b=y+4.8;
+    const X=i=>L+2+C[i][1],Bw=i=>(i<C.length-1?C[i+1][1]-C[i][1]:W-C[i][1])-3;
+    font(true,8.4);doc.setTextColor(Lg.aus?140:25);doc.text(passt(Lg.nr||g.name,Bw(0)),X(0),b);font(false,8);
+    doc.text(passt(Lg.hersteller,Bw(1)),X(1),b);doc.text(String(Lg.jahr||'–'),X(2),b);doc.text(leAblauf(g)?leAblauf(g).slice(0,4):'–',X(3),b);
+    doc.text(passt([Lg.ausf,Lg.trag===true?'m. Tragleine':Lg.trag===false?'o. Tragleine':''].filter(Boolean).join(', ')||'–',Bw(4)),X(4),b);doc.text(passt(Lg.verl||ortStr(g)||'–',Bw(5)),X(5),b);
+    doc.text(p?dmy(p.datum):'–',X(6),b);doc.text(passt(p?leKurz(p.pruefer):'–',Bw(7)),X(7),b);doc.text(passt(p?LE_W[leErg(p)]:'–',Bw(8)),X(8),b);
+    font(true,7.8);doc.setTextColor(...(s[0]==='bad'?[179,24,45]:s[0]==='termin'?[196,120,0]:s[0]==='aus'?[120,120,120]:[30,30,30]));
+    doc.text(passt(s[0]==='frei'?'fällig am '+dmy(addMon(p.datum,12)):s[1],Bw(9)),X(9),b);
+    doc.setDrawColor(225);doc.setLineWidth(.15);doc.line(L,y+rh,R,y+rh);y+=rh});
+  /* Unterschriften */
+  y=Math.max(y+16,150);font(false,8.4);doc.setTextColor(60);doc.text('Die aufgeführten Feuerwehrleinen wurden durch Sichtprüfung geprüft. Befunde je Leine siehe Prüfblätter.',L,y-6);
+  const bw=(W-30)/2;doc.setDrawColor(90);doc.setLineWidth(.3);doc.line(L,y+12,L+bw,y+12);doc.line(R-bw,y+12,R,y+12);font(false,7.8);doc.setTextColor(80);
+  doc.text('Ort, Datum, Unterschrift Prüfer/-in',L,y+16.5);doc.text('Ort, Datum, Unterschrift Kommandant/-in',R-bw,y+16.5);
+  font(false,7.2);doc.setTextColor(90);doc.text('Prüfverfahren: Sichtprüfung   ·   Prüf-Zeitabstand: nach Absturz / mind. 1× pro Jahr   ·   Haltbarkeit: max. 20 Jahre ab Herstellungsdatum',L,201)}
+function lePdf(J,g){const doc=new J({unit:'mm',format:'a4',orientation:'landscape'}),F=pdfSchrift(doc);
+  if(g)lePdfBlatt(doc,F,g,true);else{lePdfUebersicht(doc,F);leinen().forEach(x=>lePdfBlatt(doc,F,x,false))}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont(F,'normal');doc.setFontSize(6.6);doc.setTextColor(150);doc.text('Seite '+i+' von '+n,148.5,206,{align:'center'})}
+  return doc}
+
+function leAct(a,id){
+  if(a==='lepdf'||a==='lepdfalle'){const g=a==='lepdf'?S.geraete.find(x=>x.id===id):null;if(a==='lepdf'&&!g)return true;if(!window.jspdf){toast('Für das PDF wird eine Internetverbindung gebraucht');return true}
+    try{lePdf(window.jspdf.jsPDF,g).save(g?'Pruefblatt-Feuerwehrleine-'+String(g.leine.nr||g.name).replace(/[^\w-]+/g,'_')+'.pdf':'Pruefprotokoll-Feuerwehrleinen-'+today()+'.pdf');toast('PDF erstellt')}catch(e){console.error(e);toast('PDF konnte nicht erstellt werden')}return true}
+  if(a==='leprue'){const g=S.geraete.find(x=>x.id===id);if(g)lePruefDlg(g);return true}
+  if(a==='leprbearb'){const [gid,pid]=id.split('|'),g=S.geraete.find(x=>x.id===gid);if(g)lePruefDlg(g,pid);return true}
+  if(a==='lewert'){const [i,w]=id.split('|'),r=document.querySelector(`.lerow[data-i="${i}"]`);r.querySelectorAll('.seg .btn').forEach(b=>{b.className='btn sm'+(b.dataset.id===id?' on '+(w==='ok'?'a':w==='leicht'?'e':'f'):'')});r.dataset.w=w;const bm=r.querySelector('.le_bem');if(w!=='ok')bm.style.display='';return true}
+  if(a==='leprsave'){const [gid,pid]=id.split('|'),g=S.geraete.find(x=>x.id===gid);if(!g)return true;const d=$('#le_dat').value,pr=$('#le_pr').value.trim();
+    if(!d||!pr){$('#formErr').textContent='Bitte Prüfdatum und Prüfer/-in eintragen.';return true}
+    const b=[],bem={};document.querySelectorAll('.lerow').forEach(r=>{const i=+r.dataset.i,on=r.querySelector('.btn.on');b[i]=r.dataset.w||(on?on.dataset.id.split('|')[1]:'ok');const t=r.querySelector('.le_bem').value.trim();if(t)bem[i]=t});
+    g.leine.pr=g.leine.pr||[];let p=pid?g.leine.pr.find(x=>x.id===pid):null;if(!p){p={id:uid()};g.leine.pr.push(p)}Object.assign(p,{datum:d,pruefer:pr,b,bem,notiz:$('#le_notiz').value.trim()});
+    if(b.includes('nein')){save();ausDlg(g,'ausgemustert');$('#au_dat').value=d;$('#au_grund').value='Prüfung vom '+dmy(d)+' nicht bestanden';return true}$('#dlg').close();done('Prüfung gespeichert');return true}
+  if(a==='leprdel'){const [gid,pid]=id.split('|'),g=S.geraete.find(x=>x.id===gid);if(!g||!confirm('Diese Prüfung löschen?'))return true;g.leine.pr=g.leine.pr.filter(x=>x.id!==pid);$('#dlg').close();done('Prüfung gelöscht');return true}
+  if(a==='leabst'){const g=S.geraete.find(x=>x.id===id);if(!g||!confirm('Absturzbelastung für diese Leine eintragen? Sie muss dann vor der nächsten Verwendung geprüft werden.'))return true;g.leine.absturz=today();done('Absturz eingetragen – Leine vor Weiterverwendung prüfen');return true}
+  return false}
+/* Abschnitt im Gerätedialog */
+function leBlock(g){if(!istLeine(g))return '';const L=g.leine||{},pr=lePr(g);
+  return `<div><div class="head"><h3 style="flex:1">Feuerwehrleine – Prüfblatt</h3>${g.leine?`<button class="btn sm" data-act="lepdf" data-id="${g.id}">Prüfblatt (PDF)</button>`:''}</div>
+  <div class="f"><label>Lfd.-Nr.<input id="le_nr" value="${esc(L.nr||'')}" placeholder="z. B. ML 20"></label><label>Hersteller<input id="le_her" value="${esc(L.hersteller||'')}"></label>
+  <label>Herstellungs-/Lieferjahr<input id="le_jahr" type="number" min="1980" max="2100" value="${esc(L.jahr||'')}"></label>
+  <label>Ausführung<select id="le_ausf">${['','Holzknebel','Karabinerhaken'].map(x=>`<option${x===(L.ausf||'')?' selected':''}>${x}</option>`).join('')}</select></label>
+  <label>Tragleine<select id="le_trag"><option value="">–</option><option value="1"${L.trag===true?' selected':''}>mit Tragleine</option><option value="0"${L.trag===false?' selected':''}>ohne Tragleine</option></select></label>
+  <label>Zuletzt verlastet auf (frei)<input id="le_verl" value="${esc(L.verl||'')}" placeholder="leer = „Verlastet im“"></label>
+  <label>Ausgemustert am<input type="date" id="le_aus" value="${esc(L.aus||'')}"></label><label>Grund der Aussonderung<input id="le_grund" value="${esc(L.ausGrund||'')}"></label></div>
+  ${pr.length?`<ul class="list" style="margin-top:6px">${[...pr].reverse().map(p=>`<li><div class="row"><span class="txt"><strong>${dmy(p.datum)} · ${esc(p.pruefer||'?')}</strong><span class="muted small">${LE_W[leErg(p)]}${Object.values(p.bem||{}).length?' · '+esc(Object.values(p.bem).join(', ')):''}</span></span>${RO()?'':`<button class="btn sm" data-act="leprbearb" data-id="${g.id}|${p.id}">Ändern</button>`}</div></li>`).join('')}</ul>`:'<p class="muted small" style="margin:4px 0 0">Noch keine Prüfung. Prüfungen trägst du im Reiter „Leinen“ ein.</p>'}</div>`}
+function readLe(g){if(!$('#le_nr'))return;const v=id=>$('#'+id).value.trim(),t=v('le_trag');
+  g.leine=Object.assign(g.leine||{pr:[]},{nr:v('le_nr'),hersteller:v('le_her'),jahr:v('le_jahr'),ausf:v('le_ausf'),trag:t===''?null:t==='1',verl:v('le_verl'),aus:v('le_aus'),ausGrund:v('le_grund')});
+  if(g.leine.aus){g.zustand='aus';g.ausges=g.ausges||{art:'ausgemustert',datum:g.leine.aus,grund:g.leine.ausGrund}}else if(g.ausges&&g.ausges.art==='ausgemustert'){delete g.ausges}}
+
+/* Übernahme der Papier-Prüfblätter (Stand 07.12.2026) */
+function leImport(){if(S.leImp)return false;const K=['ok','ok','ok','ok','ok','ok','ok'],LL=['ok','ok','leicht','ok','leicht','ok','ok'];
+  const P=(d,pr,kdt,b,x)=>Object.assign({id:uid(),datum:d,pruefer:pr,kdt:kdt||'',b:b||K,bem:{}},x||{});
+  const neu=[
+   {nr:'ML 9',jahr:'2003',ausf:'Holzknebel',trag:false,verl:'TSF-L 44/1',aus:'2026-12-07',ausGrund:'Baujahr (20 Jahre überschritten)',pr:[P('2016-02-06','Gre','Hof'),P('2017-04-01','Gre','Hof'),P('2018-03-03','Gre','Hof'),P('2019-06-21','Hof','Hof'),P('2020-08-01','Gre','',LL),P('2021-09-08','AG','',LL),P('2022-02-19','Gre','',LL),P('2023-08-30','Alg','',LL),P('2024-02-01','Alg','',LL),P('2025-05-05','Alg','',LL),P('2026-06-20','Alg','',LL),P('2026-12-07','Alg','',LL)]},
+   {nr:'ML 11',jahr:'2008',ausf:'Holzknebel',trag:true,verl:'TSF-L 44/1 (bis 2017), MTW 14/1 (ab 2018)',aus:'2026-12-07',ausGrund:'Beschädigungen',pr:[P('2016-02-06','Gre','Hof'),P('2016-12-29','Gre','Hof'),P('2017-04-01','Gre','Hof'),P('2018-03-03','Gre','Hof'),P('2019-06-21','Hof','Hof'),P('2020-08-08','Alg'),P('2021-09-09','Alg'),P('2022-02-19','Alg'),P('2023-08-30','Alg','',K,{notiz:'Leinenbeutel verschlissen, ersetzt'}),P('2024-02-01','Alg','',LL),P('2025-05-05','Alg','',LL),P('2026-12-07','Alg','',['ok','ok','leicht','ok','nein','ok','ok'],{bem:{4:'stark am Knebel'}})]},
+   {nr:'18',jahr:'2021',pr:[P('2026-06-20','Alg')]},
+   {nr:'19',jahr:'2025',pr:[P('2026-06-20','Alg')]}];
+  neu.forEach(L=>{if(S.geraete.some(g=>g.leine&&g.leine.nr===L.nr))return;L.hersteller='Rische GmbH';
+    S.geraete.push({id:uid(),name:'Feuerwehrleine '+L.nr,eigen:'Feuerwehrleine '+L.nr,norm:'',kat:'Rettungs- und Sanitätsgerät',auf:'Gerätehaus',sub:'Magazin',ort:'Gerätehaus · Magazin',anz:1,zustand:L.aus?'aus':'ok',inv:L.nr,inhalt:[],bilder:[],notiz:'',pruef:[],leine:L,...(L.aus?{ausges:{art:'ausgemustert',datum:L.aus,grund:L.ausGrund}}:{})})});
+  S.leImp=1;return true}
+/* ---------- Geräte aussondern (ausgemustert / entsorgt) ---------- */
+const gIn=()=>S.geraete.filter(g=>!g.ausges);
+const AUS_ART={ausgemustert:'ausgemustert',entsorgt:'entsorgt'};
+function ausDlg(g,art,ret){openDlg(`<h2>${art==='entsorgt'?'Als entsorgt kennzeichnen':'Gerät ausmustern'}</h2><p class="muted" style="margin:0">${esc(g.name)}${g.inv?' · '+esc(g.inv):''}</p>
+  <p class="muted small">Das Gerät verschwindet aus den Listen, Prüfungen und Zählungen, bleibt aber mit allen Prüfungen nachweisbar. Du findest es unter Geräte › Zustand „ausgesondert“. Endgültig entfernen kannst du es dort mit „Löschen“.</p>
+  <div class="f"><label>Datum<input type="date" id="au_dat" value="${today()}"></label><label class="wide">Grund<input id="au_grund" placeholder="z. B. Prüfung nicht bestanden" value="${esc((g.ausges||{}).grund||'')}"></label></div>
+  <div class="actions"><span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri danger" data-act="aussave" data-id="${g.id}|${art}|${ret||''}">${art==='entsorgt'?'Als entsorgt kennzeichnen':'Ausmustern'}</button></div>`)}
+function ausBlock(g,isNew){if(isNew||RO())return '';const a=g.ausges;
+  return `<div><h3>Aussondern</h3>${a?`<div class="note" style="margin:6px 0"><span><strong>${AUS_ART[a.art]} am ${dmy(a.datum)}</strong>${a.grund?' – '+esc(a.grund):''}</span></div><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="ausweg" data-id="${g.id}">Wieder in Dienst nehmen</button></div>`
+   :`<p class="muted small" style="margin:4px 0 8px">Für Geräte, die eine Prüfung nicht bestanden haben oder nicht mehr gebraucht werden.</p><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="ausdlg" data-id="${g.id}|ausgemustert">Ausmustern</button><button class="btn sm" data-act="ausdlg" data-id="${g.id}|entsorgt">Als entsorgt kennzeichnen</button></div>`}</div>`}
+function ausAct(a,id){
+  if(a==='ausdlg'){const [gid,art,ret]=id.split('|'),g=S.geraete.find(x=>x.id===gid);if(g)ausDlg(g,art,ret);return true}
+  if(a==='aussave'){const [gid,art,ret]=id.split('|'),g=S.geraete.find(x=>x.id===gid);if(!g)return true;const d=$('#au_dat').value||today(),gr=$('#au_grund').value.trim();
+    g.ausges={art,datum:d,grund:gr};g.zustand='aus';if(g.leine){g.leine.aus=d;g.leine.ausGrund=gr||(art==='entsorgt'?'entsorgt':'')}
+    $('#dlg').close();done(art==='entsorgt'?'Als entsorgt gekennzeichnet':'Ausgemustert');return true}
+  if(a==='ausweg'){const g=S.geraete.find(x=>x.id===id);if(!g)return true;delete g.ausges;g.zustand='ok';if(g.leine){g.leine.aus='';g.leine.ausGrund=''}$('#dlg').close();done('Wieder in Dienst');return true}
+  return false}
 function vPruef(){const c=checks();return `<div class="head"><h2>Prüfungen</h2></div>
   <p class="muted small" style="margin:0">Sortiert nach Fälligkeit. „Heute geprüft“ trägt das heutige Datum ein und rechnet die nächste Frist aus.</p>
   ${c.length?`<ul class="list panel">${c.map(checkRow).join('')}</ul>`:'<p class="panel muted">Noch keine Prüfungen hinterlegt. Du legst sie beim jeweiligen Gerät an.</p>'}`}
@@ -1576,6 +1738,7 @@ function geraetDlg(){const g=gdraft,isNew=!S.geraete.some(x=>x.id===g.id),ms=S.m
    <label class="wide">Notizen<textarea id="g_notiz" style="min-height:70px" placeholder="Baujahr, Hersteller, Besonderheiten">${esc(g.notiz)}</textarea></label>
   </div>
   ${picsHtml(g,'g')}
+  ${leBlock(g)}
   <div><h3>Inhalt</h3><p class="muted small" style="margin:4px 0 8px">Nur bei Behältern wie Schlauchtragekorb, Eurobox oder Rucksack: was mit drin ist.</p>
    ${(g.inhalt||[]).map((x,i)=>`<div class="prow irow"><input class="i_a" type="number" min="1" value="${esc(x.anz)}" placeholder="Anz." aria-label="Anzahl"><input class="i_n" value="${esc(x.n)}" list="i_namen" placeholder="Gerät" aria-label="Gerät im Inhalt"><button class="btn sm danger" data-act="irem" data-id="${i}">Entfernen</button></div>`).join('')}
    <datalist id="i_namen">${[...new Set([...KAT.flatMap(k=>NORM[k]),...S.geraete.flatMap(d=>(d.inhalt||[]).map(x=>x.n))])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
@@ -1588,10 +1751,12 @@ function geraetDlg(){const g=gdraft,isNew=!S.geraete.some(x=>x.id===g.id),ms=S.m
    <label class="chk"><input type="checkbox" id="g_el"${g.el&&g.el.an?' checked':''}>Elektroprüfung erforderlich</label>
    <div class="f" style="margin-top:6px"><label>Fällig am<input type="date" id="g_elf" value="${esc((g.el||{}).faellig||'')}"></label><label>Zuletzt geprüft<input type="date" id="g_ell" value="${esc((g.el||{}).letzte||'')}"></label></div>
    ${g.el&&g.el.an?`<span class="tag ${elSt(g)[0]}">${elSt(g)[1]}</span>`:''}</div>
+  ${ausBlock(g,isNew)}
   ${isNew?'':`<div><div class="head"><h3 style="flex:1">Mängel</h3><button class="btn sm" data-act="xnew" data-id="${g.id}">Mangel melden</button></div>${ms.length?`<ul class="list">${ms.map(mangelRow).join('')}</ul>`:'<p class="muted small" style="margin:0">Keine Mängel gemeldet.</p>'}</div>`}
   <div class="err" id="formErr"></div>
   <div class="actions">${isNew?'':'<button class="btn danger" data-act="gdel">Löschen</button>'}<span class="sp"></span><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="gsave">Speichern</button></div>`)}
 function readG(){const g=gdraft,v=id=>$('#'+id).value.trim();g.inhalt=[...document.querySelectorAll('.irow')].map(r=>({n:r.querySelector('.i_n').value.trim(),anz:+r.querySelector('.i_a').value||''})).filter(x=>x.n);g.eigen=v('g_name');g.norm=v('g_norm');g.name=g.eigen||g.norm;g.kat=v('g_kat');g.zustand=v('g_zust');g.inv=v('g_inv');g.anz=Math.max(1,+v('g_anz')||1);g.auf=v('g_auf');g.sub=$('#g_sub')?v('g_sub'):'';if(!(LAGER[g.auf]||[]).includes(g.sub))g.sub='';if(g.auf)g.ort=ortStr(g);g.notiz=v('g_notiz');
+  readLe(g);
   {const an=$('#g_el').checked,f=v('g_elf'),l=v('g_ell');g.el=an||f||l?{an:an||!!f,faellig:f,letzte:l}:null;if(!g.el)delete g.el}
   g.pruef=[...document.querySelectorAll('.prow:not(.irow)')].map(r=>({id:r.dataset.id,name:r.querySelector('.p_name').value.trim(),intervall:+r.querySelector('.p_int').value||12,letzte:r.querySelector('.p_last').value}))}
 function mangelDlg(){const m=xdraft,isNew=!S.maengel.some(x=>x.id===m.id);
@@ -1638,7 +1803,7 @@ function tst(m){if(!m)return ['bad','Termin fehlt'];const t=tage(monEnd(m));retu
 /* Feste Reihenfolge: TSF-L 44/1, MTW 14/1, Anhänger Schlauch, Anhänger Zelt, danach alle weiteren nach Namen */
 const fzRang=v=>{const n=v.name||'';return /44\/1/.test(n)?0:/14\/1/.test(n)?1:/schlauch/i.test(n)?2:/zelt/i.test(n)?3:4};
 const fzSortiert=()=>[...fz()].sort((a,b)=>fzRang(a)-fzRang(b)||(a.name||'').localeCompare(b.name||'','de'));
-function fzCard(v){const s=tst(v.tuev),n=stueck(S.geraete.filter(g=>g.auf===v.name));
+function fzCard(v){const s=tst(v.tuev),n=stueck(gIn().filter(g=>g.auf===v.name));
   return `<li><button class="row fzrow" data-act="vedit" data-id="${v.id}"><span class="fzlinks">${v.bilder&&v.bilder[0]?`<img class="fzbild" data-img="${v.bilder[0]}" alt="">`:'<span class="fzbild fzleer" aria-hidden="true">🚒</span>'}<span class="tuevk ${s[0]}">TÜV ${v.tuev?mmjj(v.tuev):'?'}</span></span>
   <span class="txt"><strong>${esc(v.name)}</strong><span class="muted small">${esc([v.typ,v.kennz].filter(Boolean).join(' · ')||'Typ und Kennzeichen nicht eingetragen')}</span>
   <span class="tags">${s[0]!=='frei'?`<span class="tag ${s[0]}">TÜV ${s[1]}</span>`:''}${v.uvv?`<span class="tag ${tst(v.uvv)[0]==='frei'?'':tst(v.uvv)[0]}">UVV-Prüfung bis ${mmjj(v.uvv)}</span>`:''}${v.service?`<span class="tag ${tst(v.service)[0]==='frei'?'':tst(v.service)[0]}">Kundendienst bis ${mmjj(v.service)}</span>`:''}<span class="tag">${n} Stück verlastet</span></span></span></button></li>`}
@@ -1677,12 +1842,12 @@ function fzAct(a,id,b){
 const rcI=()=>S.rcinfo||(S.rcinfo={});
 const rcNamen=()=>(LAGER['Rollcontainer']||[]);
 let rdraft=null;
-function rcCard(n,i){const d=rcI()[n]||{},st=stueck(S.geraete.filter(g=>g.auf==='Rollcontainer'&&g.sub===n)),mg=offen().filter(m=>{const g=S.geraete.find(x=>x.id===m.gid);return g&&g.auf==='Rollcontainer'&&g.sub===n}).length;
+function rcCard(n,i){const d=rcI()[n]||{},st=stueck(gIn().filter(g=>g.auf==='Rollcontainer'&&g.sub===n)),mg=offen().filter(m=>{const g=S.geraete.find(x=>x.id===m.gid);return g&&g.auf==='Rollcontainer'&&g.sub===n}).length;
   return `<li><button class="row fzrow" data-act="rcedit" data-id="${i}"><span class="fzlinks">${d.bilder&&d.bilder[0]?`<img class="fzbild" data-img="${d.bilder[0]}" alt="">`:'<span class="fzbild fzleer" aria-hidden="true">🧰</span>'}</span>
   <span class="txt"><strong>${esc(n)}</strong>${d.notiz?`<span class="muted small">${esc(d.notiz.split('\n')[0])}</span>`:''}<span class="tags"><span class="tag">${st} Stück verlastet</span>${mg?`<span class="tag bad">${mg} offene${mg===1?'r Mangel':' Mängel'}</span>`:''}</span></span></button></li>`}
 const rcBlock=()=>`<div class="head"><h2>Rollcontainer</h2></div>${rcNamen().length?`<ul class="list panel">${rcNamen().map(rcCard).join('')}</ul>`:'<p class="panel muted">Noch keine Rollcontainer angelegt. Sie werden unter „Geräte“ bei „Verlastet im“ gepflegt.</p>'}`;
 function rcDlg(){const n=rdraft.name,ro=RO();
-  openDlg(`<h2>${esc(n)}</h2><p class="muted small" style="margin:0">Rollcontainer · ${stueck(S.geraete.filter(g=>g.auf==='Rollcontainer'&&g.sub===n))} Stück verlastet</p>
+  openDlg(`<h2>${esc(n)}</h2><p class="muted small" style="margin:0">Rollcontainer · ${stueck(gIn().filter(g=>g.auf==='Rollcontainer'&&g.sub===n))} Stück verlastet</p>
   ${ro?(rdraft.notiz?`<p style="white-space:pre-wrap">${esc(rdraft.notiz)}</p>`:'')+((rdraft.bilder||[]).length?`<div class="pics">${rdraft.bilder.map(id=>`<span class="pic"><img data-img="${id}" data-act="picview" data-id="${id}" alt="Bild ansehen"></span>`).join('')}</div>`:'')
     :`<div class="f"><label class="wide">Notizen<textarea id="r_notiz" style="min-height:70px" placeholder="z. B. Standort, Besonderheiten, Beladeplan">${esc(rdraft.notiz||'')}</textarea></label></div>${picsHtml(rdraft,'r')}`}
   <div class="actions"><button class="btn" data-act="rcinhalt" data-id="${esc(n)}">Inhalt anzeigen</button><span class="sp"></span><button class="btn" data-act="close">${ro?'Schließen':'Abbrechen'}</button>${ro?'':'<button class="btn pri" data-act="rcsave">Speichern</button>'}</div>`)}
@@ -2115,6 +2280,8 @@ document.addEventListener('click',async ev=>{if(!ev.target.closest('#areasw')&&$
   if(bsAct(a,id))return;
   if(a==='pwdlg'){pwDlg();return}
   if(a==='pwset'){pwSetzen();return}
+  if(ausAct(a,id))return;
+  if(leAct(a,id))return;
   if(elAct(a,id))return;
   if(rcAct(a,id))return;
   if(roAct(a,id))return;
@@ -2198,7 +2365,7 @@ document.addEventListener('change',async ev=>{
   if(ev.target.classList&&ev.target.classList.contains('d_move')){S.docs.find(d=>d.id===ev.target.dataset.id).ordner=ev.target.value;done('Verschoben')}
   if(/^gf_/.test(ev.target.id)&&ev.target.id!=='gf_q'){const k=ev.target.id.slice(3);gf[k]=ev.target.value;if(k==='auf'){gf.sub='';render()}else $('#gres').innerHTML=gResults()}
   if(ev.target.classList&&ev.target.classList.contains('pic_in')&&ev.target.files.length){picAdd(ev.target);return}
-  if(ev.target.id==='g_norm'){readG();if(ev.target.value)gdraft.kat=normKat(ev.target.value)||gdraft.kat;geraetDlg()}
+  if(ev.target.id==='g_norm'||ev.target.id==='g_name'&&!gdraft.leine&&/feuerwehrleine|leinenbeutel/i.test(ev.target.value)&&!$('#le_nr')){readG();if(ev.target.value)gdraft.kat=normKat(ev.target.value)||gdraft.kat;geraetDlg()}
   if(ev.target.id==='g_auf'){readG();gdraft.sub='';geraetDlg()}
   if(ev.target.id==='f_eigen'){readForm();formDlg()}
   if(ev.target.classList&&(ev.target.classList.contains('f_jgr')||ev.target.classList.contains('f_zgr'))){readForm();formDlg()}
